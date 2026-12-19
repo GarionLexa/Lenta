@@ -27,6 +27,26 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
+      - name: Make TEST icon and app name
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            density="${pair%%:*}"
+            px="${pair##*:}"
+            fg=$((px * 3))
+            mkdir -p "android/app/src/main/res/mipmap-${density}"
+            convert "docs/icon.png" -resize "${px}x${px}!" -bordercolor "#FF0000" -border 6 \
+              "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+            convert "docs/icon.png" -resize "${px}x${px}!" -bordercolor "#FF0000" -border 6 \
+              "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
+            convert -size "${fg}x${fg}" xc:none \( "docs/icon.png" -resize "$((fg * 70 / 100))x$((fg * 70 / 100))" -bordercolor "#FF0000" -border 8 \) -gravity center -composite \
+              "android/app/src/main/res/mipmap-${density}/ic_launcher_foreground.png"
+          done
+          sed -i 's/<color name="ic_launcher_background">.*<\/color>/<color name="ic_launcher_background">#FF0000<\/color>/' android/app/src/main/res/values/ic_launcher_background.xml || true
+          sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">Lenta TEST<\/string>/' android/app/src/main/res/values/strings.xml
+          sed -i 's/<string name="title_activity_main">.*<\/string>/<string name="title_activity_main">Lenta TEST<\/string>/' android/app/src/main/res/values/strings.xml
+          sed -i 's/applicationId "com.garionlexa.lenta"/applicationId "com.garionlexa.lenta.test2"/' android/app/build.gradle
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
