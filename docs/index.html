@@ -1519,6 +1519,83 @@ if (!navigator.onLine) { const b = document.getElementById('offlineBanner'); if 
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ['navModal','contactsModal','monetkaModal','mechanicModal','calendarModal','storePickerModal','techPickerModal','customTaskModal','importConfirmModal','timePickerModal','addTechModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); } });
 })();
 </script>
+  <script src="newyear.js"></script>
+<script>
+(function () {
+  const originalStartVoiceSearch = window.startVoiceSearch;
+
+  window.startVoiceSearch = function () {
+    const micBtn = document.getElementById('voiceSearchBtn');
+    const el = document.getElementById('searchInput');
+
+    if (window.AndroidVoice && typeof window.AndroidVoice.startListening === 'function') {
+      if (micBtn) {
+        micBtn.classList.add('mic-listening');
+        micBtn.classList.remove('text-lentaBlue');
+      }
+      if (el) {
+        el.value = '';
+        el.placeholder = 'Слушаю...';
+      }
+      window.AndroidVoice.startListening();
+      return;
+    }
+
+    if (typeof originalStartVoiceSearch === 'function') {
+      return originalStartVoiceSearch();
+    }
+    alert('Голосовой поиск недоступен на этом устройстве');
+  };
+
+  window.onNativeVoiceStart = function () {
+    const micBtn = document.getElementById('voiceSearchBtn');
+    const el = document.getElementById('searchInput');
+    if (micBtn) {
+      micBtn.classList.add('mic-listening');
+      micBtn.classList.remove('text-lentaBlue');
+    }
+    if (el) {
+      el.value = '';
+      el.placeholder = 'Слушаю...';
+    }
+  };
+
+  window.onNativeVoiceResult = function (text) {
+    const micBtn = document.getElementById('voiceSearchBtn');
+    const el = document.getElementById('searchInput');
+
+    if (micBtn) {
+      micBtn.classList.remove('mic-listening');
+      micBtn.classList.add('text-lentaBlue');
+    }
+    if (el) {
+      el.placeholder = 'Поиск...';
+      if (text) {
+        el.value = text;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+        if (typeof renderCards === 'function') renderCards();
+      }
+    }
+  };
+
+  window.onNativeVoiceError = function (code) {
+    const micBtn = document.getElementById('voiceSearchBtn');
+    const el = document.getElementById('searchInput');
+
+    if (micBtn) {
+      micBtn.classList.remove('mic-listening');
+      micBtn.classList.add('text-lentaBlue');
+    }
+    if (el) el.placeholder = 'Поиск...';
+
+    console.warn('Voice error:', code);
+    if (code === 'permission_denied') {
+      alert('Разрешите доступ к микрофону в настройках приложения');
+    }
+  };
+})();
+</script>
 </body>
 </html>
 
