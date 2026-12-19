@@ -2,6 +2,11 @@
   'use strict';
 
   var STORAGE_KEY = 'lenta_newyear_snow';
+  var DANCE_KEY = 'ny_dance_style';
+
+  // Один файл для снеговика
+  var SNOW_AUDIO_SRC = 'snowman.mp3';
+
   var enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
 
   // ---------- CSS ----------
@@ -59,7 +64,7 @@
     #ny-badge {
       position: fixed;
       right: 12px;
-      bottom: 86px;
+      bottom: calc(86px + env(safe-area-inset-bottom, 0px));
       z-index: 9996;
       display: flex;
       align-items: center;
@@ -88,6 +93,89 @@
       box-shadow: none;
     }
 
+    /* ---------- СНЕГОВИК ---------- */
+    #ny-snowman {
+      position: fixed;
+      left: 12px;
+      bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+      width: 64px;
+      height: 74px;
+      z-index: 9996;
+      cursor: pointer;
+      user-select: none;
+      border: none;
+      background: transparent;
+      padding: 0;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,.25));
+      transition: transform .15s ease;
+      animation: ny-snowman-sway 3.2s ease-in-out infinite;
+    }
+    #ny-snowman:hover { transform: scale(1.06); }
+    #ny-snowman:active { transform: scale(.94); }
+    #ny-snowman svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: 50% 95%;
+      will-change: transform;
+    }
+    #ny-snowman .ny-note {
+      position: absolute;
+      top: -8px;
+      right: -6px;
+      font-size: 15px;
+      line-height: 1;
+      opacity: .95;
+      animation: ny-note-float 2s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 2;
+    }
+    @keyframes ny-snowman-sway {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-3px) rotate(2deg); }
+    }
+    @keyframes ny-note-float {
+      0%, 100% { transform: translateY(0) rotate(-8deg); opacity: .9; }
+      50% { transform: translateY(-4px) rotate(8deg); opacity: .55; }
+    }
+    #ny-snowman.ny-clicked {
+      animation: ny-snowman-jump .45s cubic-bezier(.16,1,.3,1);
+    }
+    @keyframes ny-snowman-jump {
+      0% { transform: scale(1) rotate(0); }
+      35% { transform: scale(1.18) rotate(-8deg); }
+      70% { transform: scale(.95) rotate(6deg); }
+      100% { transform: scale(1) rotate(0); }
+    }
+
+    #ny-snowman.ny-dancing {
+      animation: none;
+    }
+
+    #ny-snowman.ny-lambada svg {
+      transform-origin: 50% 95%;
+      animation: ny-lambada 0.9s ease-in-out infinite;
+    }
+    @keyframes ny-lambada {
+      0%   { transform: rotate(-11deg) translateX(-5px) scale(1); }
+      25%  { transform: rotate(10deg)  translateX(5px)  scale(1.03); }
+      50%  { transform: rotate(-11deg) translateX(-5px) scale(1); }
+      75%  { transform: rotate(10deg)  translateX(5px)  scale(1.03); }
+      100% { transform: rotate(-11deg) translateX(-5px) scale(1); }
+    }
+
+    #ny-snowman.ny-breakdance svg {
+      transform-origin: 50% 50%;
+      animation: ny-breakdance 1.15s linear infinite;
+    }
+    @keyframes ny-breakdance {
+      0%   { transform: rotate(0deg)   translateY(0)    scale(1); }
+      25%  { transform: rotate(90deg)  translateY(-6px) scale(.94); }
+      50%  { transform: rotate(180deg) translateY(-10px) scale(.9); }
+      75%  { transform: rotate(270deg) translateY(-6px) scale(.94); }
+      100% { transform: rotate(360deg) translateY(0)    scale(1); }
+    }
+
     #ny-toast {
       position: fixed;
       left: 50%;
@@ -114,7 +202,11 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #ny-garland .ny-bulb { animation: none; }
+      #ny-garland .ny-bulb,
+      #ny-snowman,
+      #ny-snowman .ny-note,
+      #ny-snowman.ny-lambada svg,
+      #ny-snowman.ny-breakdance svg { animation: none; }
     }
   `;
   document.head.appendChild(style);
@@ -246,6 +338,163 @@
     }
   }
 
+  // ---------- Snowman dance audio ----------
+  var snowAudio = null;
+
+  function ensureSnowAudio() {
+    if (snowAudio) return snowAudio;
+    snowAudio = document.createElement('audio');
+    snowAudio.id = 'ny-snow-audio';
+    snowAudio.preload = 'auto';
+    snowAudio.style.display = 'none';
+    document.body.appendChild(snowAudio);
+
+    snowAudio.addEventListener('ended', function () {
+      stopDance();
+    });
+    snowAudio.addEventListener('pause', function () {
+      stopDance();
+    });
+    snowAudio.addEventListener('error', function () {
+      showToast('Не удалось загрузить песню снеговика');
+      stopDance();
+    });
+
+    return snowAudio;
+  }
+
+  function getNextDanceStyle() {
+    var v = parseInt(localStorage.getItem(DANCE_KEY) || '0', 10);
+    if (isNaN(v)) v = 0;
+    var style = (v % 2 === 0) ? 'lambada' : 'breakdance';
+    try { localStorage.setItem(DANCE_KEY, String(v + 1)); } catch (e) {}
+    return style;
+  }
+
+  function startDance(style) {
+    var btn = document.getElementById('ny-snowman');
+    if (!btn) return;
+    btn.classList.add('ny-dancing');
+    btn.classList.remove('ny-lambada', 'ny-breakdance');
+    btn.classList.add(style === 'lambada' ? 'ny-lambada' : 'ny-breakdance');
+
+    var note = btn.querySelector('.ny-note');
+    if (note) note.textContent = '🎶';
+    btn.dataset.dance = style;
+  }
+
+  function stopDance() {
+    var btn = document.getElementById('ny-snowman');
+    if (!btn) return;
+    btn.classList.remove('ny-dancing', 'ny-lambada', 'ny-breakdance');
+    var note = btn.querySelector('.ny-note');
+    if (note) note.textContent = '🎵';
+    delete btn.dataset.dance;
+  }
+
+  function stopSnowmanSong() {
+    if (snowAudio && !snowAudio.paused) {
+      snowAudio.pause();
+    }
+    stopDance();
+  }
+
+  function toggleSnowmanSong() {
+    ensureSnowAudio();
+
+    if (snowAudio && !snowAudio.paused && !snowAudio.ended) {
+      snowAudio.pause();
+      stopDance();
+      return;
+    }
+
+    // ставим на паузу основную музыку
+    var bg = document.getElementById('bgMusic');
+    if (bg && !bg.paused) {
+      bg.pause();
+    }
+
+    var style = getNextDanceStyle();
+
+    if (!snowAudio.src) {
+      snowAudio.src = SNOW_AUDIO_SRC;
+    }
+    snowAudio.currentTime = 0;
+
+    var p = snowAudio.play();
+    if (p && p.then) {
+      p.then(function () {
+        startDance(style);
+      }).catch(function () {
+        showToast('Не удалось запустить песню снеговика');
+      });
+    } else {
+      startDance(style);
+    }
+  }
+
+  // Если включается основная музыка — останавливаем снеговика
+  function bindBackgroundMusic() {
+    var bg = document.getElementById('bgMusic');
+    if (!bg) return;
+    bg.addEventListener('play', function () {
+      stopSnowmanSong();
+    });
+  }
+
+  // ---------- Snowman Easter Egg ----------
+  function buildSnowman() {
+    if (document.getElementById('ny-snowman')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'ny-snowman';
+    btn.type = 'button';
+    btn.title = 'Снеговик: нажми — включи/выключи песню и танец';
+    btn.setAttribute('aria-label', 'Снеговик — включить или выключить песню и танец');
+
+    btn.innerHTML = `
+      <span class="ny-note">🎵</span>
+      <svg viewBox="0 0 100 115" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <ellipse cx="50" cy="108" rx="30" ry="6" fill="rgba(0,0,0,0.18)"/>
+        <circle cx="50" cy="86" r="22" fill="#ffffff" stroke="#cfe3f5" stroke-width="2"/>
+        <circle cx="50" cy="59" r="17" fill="#ffffff" stroke="#cfe3f5" stroke-width="2"/>
+        <circle cx="50" cy="34" r="13" fill="#ffffff" stroke="#cfe3f5" stroke-width="2"/>
+        <path d="M35 24 L65 24 L61 7 L39 7 Z" fill="#37474f"/>
+        <rect x="33" y="22" width="34" height="5" rx="2.5" fill="#455a64"/>
+        <circle cx="45" cy="32" r="2" fill="#1f2937"/>
+        <circle cx="55" cy="32" r="2" fill="#1f2937"/>
+        <polygon points="50,36 63,39 50,42" fill="#f97316"/>
+        <path d="M44 43 Q50 47 56 43" fill="none" stroke="#1f2937" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M36 46 Q50 52 64 46 L64 51 Q50 57 36 51 Z" fill="#e53935"/>
+        <path d="M62 49 L68 62 L63 64 L58 52 Z" fill="#c62828"/>
+        <circle cx="50" cy="59" r="2.2" fill="#37474f"/>
+        <circle cx="50" cy="68" r="2.2" fill="#37474f"/>
+        <circle cx="50" cy="82" r="2.2" fill="#37474f"/>
+        <circle cx="50" cy="92" r="2.2" fill="#37474f"/>
+        <path d="M31 58 L16 49 M20 51 L15 46 M20 51 L24 45" fill="none" stroke="#6d4c41" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M69 58 L84 49 M80 51 L85 46 M80 51 L76 45" fill="none" stroke="#6d4c41" stroke-width="2.5" stroke-linecap="round"/>
+        <text x="72" y="22" font-size="10" fill="#90caf9">❄</text>
+        <text x="18" y="86" font-size="9" fill="#90caf9">❄</text>
+      </svg>
+    `;
+
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+
+      btn.classList.remove('ny-clicked');
+      void btn.offsetWidth;
+      btn.classList.add('ny-clicked');
+      setTimeout(function () {
+        btn.classList.remove('ny-clicked');
+      }, 500);
+
+      toggleSnowmanSong();
+    });
+
+    document.body.appendChild(btn);
+  }
+
   // ---------- Badge toggle ----------
   function buildBadge() {
     if (document.getElementById('ny-badge')) return;
@@ -266,14 +515,11 @@
     document.body.appendChild(badge);
   }
 
-  // ---------- Toast greeting ----------
-  function showGreeting() {
-    if (sessionStorage.getItem('ny_greeted')) return;
-    sessionStorage.setItem('ny_greeted', '1');
-
+  // ---------- Toast ----------
+  function showToast(msg) {
     var t = document.createElement('div');
     t.id = 'ny-toast';
-    t.textContent = '🎄 С Новым годом! ❄️';
+    t.textContent = msg;
     document.body.appendChild(t);
 
     requestAnimationFrame(function () {
@@ -288,13 +534,21 @@
     }, 3200);
   }
 
+  function showGreeting() {
+    if (sessionStorage.getItem('ny_greeted')) return;
+    sessionStorage.setItem('ny_greeted', '1');
+    showToast('🎄 С Новым годом! ❄️');
+  }
+
   // ---------- Init ----------
   function init() {
     if (!document.body) return;
     buildGarland();
+    buildSnowman();
     buildBadge();
     if (enabled) startSnow();
     showGreeting();
+    bindBackgroundMusic();
 
     window.addEventListener('resize', function () {
       if (!canvas) return;
@@ -305,6 +559,7 @@
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) {
         stopSnow();
+        stopSnowmanSong();
       } else if (enabled) {
         startSnow();
       }
