@@ -7,6 +7,7 @@ const ASSETS = [
   './stories.js',
   './animations.css',
   './icon.png',
+  './icon-192.png',
   './manifest.json',
   './offline.html'
 ];

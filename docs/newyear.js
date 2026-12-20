@@ -1,7 +1,8 @@
 (function () {
   'use strict';
 
-  var STORAGE_KEY = 'lenta_newyear_snow';
+  // v2: после обновления зимние анимации снова включены по умолчанию (старое «off» больше не действует)
+  var STORAGE_KEY = 'lenta_newyear_snow_v2';
   var DANCE_KEY = 'ny_dance_style';
   var SNOW_AUDIO_SRC = 'snowman.mp3';
   var enabled = localStorage.getItem(STORAGE_KEY) !== 'off';
@@ -13,8 +14,9 @@
     #ny-garland {
       position: fixed;
       top: 0; left: 0; right: 0;
-      height: 26px;
-      z-index: 45;
+      height: 34px;
+      /* выше шапки (z-50), чтобы гирлянда была видна, но ниже снеговика/бейджа/тостов */
+      z-index: 56;
       pointer-events: none;
       display: flex;
       justify-content: space-around;
@@ -25,14 +27,14 @@
     #ny-garland .ny-wire {
       position: absolute;
       top: 0; left: 0; right: 0;
-      height: 12px;
-      background: linear-gradient(180deg, rgba(20,40,70,.85), rgba(20,40,70,0));
-      border-bottom: 1px solid rgba(255,255,255,.25);
-      border-radius: 0 0 50% 50% / 0 0 12px 12px;
+      height: 8px;
+      background: linear-gradient(180deg, rgba(12,32,62,.95), rgba(12,32,62,.5));
+      border-bottom: 1px solid rgba(255,255,255,.3);
+      border-radius: 0 0 50% 50% / 0 0 8px 8px;
     }
     #ny-garland .ny-bulb {
       position: relative;
-      width: 10px; height: 14px;
+      width: 11px; height: 15px;
       margin-top: 4px;
       border-radius: 50% 50% 45% 45%;
       background: #ff3b3b;
@@ -53,7 +55,8 @@
       inset: 0;
       width: 100vw;
       height: 100vh;
-      z-index: 40;
+      /* поверх шапки и контента, но под снеговиком/бейджем/модалками */
+      z-index: 52;
       pointer-events: none;
     }
 
@@ -216,10 +219,13 @@
     var wire = document.createElement('div');
     wire.className = 'ny-wire';
     g.appendChild(wire);
-    var count = Math.max(12, Math.min(28, Math.floor(window.innerWidth / 28)));
+    var count = Math.max(14, Math.min(30, Math.floor(window.innerWidth / 28)));
     for (var i = 0; i < count; i++) {
       var b = document.createElement('span');
       b.className = 'ny-bulb';
+      // лёгкая провисшая дуга гирлянды: к середине лампочки ниже
+      var sag = Math.sin(Math.PI * (count === 1 ? 0.5 : i / (count - 1)));
+      b.style.marginTop = (2 + sag * 8).toFixed(1) + 'px';
       g.appendChild(b);
     }
     document.body.appendChild(g);
@@ -234,7 +240,7 @@
 
   function resizeCanvas() {
     if (!canvas) return;
-    var dpr = Math.min(1.5, window.devicePixelRatio || 1); // ограничиваем DPR для производительности
+    var dpr = Math.min(2, window.devicePixelRatio || 1); // ограничиваем DPR для производительности
     canvas.width = Math.floor(window.innerWidth * dpr);
     canvas.height = Math.floor(window.innerHeight * dpr);
     canvas.style.width = window.innerWidth + 'px';
@@ -246,17 +252,17 @@
     flakes = [];
     var w = window.innerWidth;
     var h = window.innerHeight;
-    var count = Math.max(30, Math.min(70, Math.floor(w / 14)));
+    var count = Math.max(42, Math.min(92, Math.floor(w / 11)));
     for (var i = 0; i < count; i++) {
       flakes.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        r: 0.8 + Math.random() * 2.2,
-        vy: 0.4 + Math.random() * 1.1,
-        vx: -0.35 + Math.random() * 0.7,
+        r: 1.1 + Math.random() * 2.5,
+        vy: 0.45 + Math.random() * 1.25,
+        vx: -0.45 + Math.random() * 0.9,
         sway: Math.random() * Math.PI * 2,
-        swaySpeed: 0.01 + Math.random() * 0.02,
-        opacity: 0.35 + Math.random() * 0.55
+        swaySpeed: 0.012 + Math.random() * 0.024,
+        opacity: 0.55 + Math.random() * 0.4
       });
     }
   }
@@ -286,14 +292,19 @@
       ctx.fillStyle = 'rgba(255,255,255,' + f.opacity + ')';
       ctx.fill();
 
-      if (f.r > 2.1) {
-        ctx.strokeStyle = 'rgba(220,240,255,' + (f.opacity * 0.65) + ')';
-        ctx.lineWidth = 0.8;
+      if (f.r > 2.15) {
+        var L = f.r * 1.85;
+        ctx.strokeStyle = 'rgba(230,244,255,' + (f.opacity * 0.8) + ')';
+        ctx.lineWidth = 0.9;
         ctx.beginPath();
-        ctx.moveTo(f.x - f.r * 1.6, f.y);
-        ctx.lineTo(f.x + f.r * 1.6, f.y);
-        ctx.moveTo(f.x, f.y - f.r * 1.6);
-        ctx.lineTo(f.x, f.y + f.r * 1.6);
+        ctx.moveTo(f.x - L, f.y);
+        ctx.lineTo(f.x + L, f.y);
+        ctx.moveTo(f.x, f.y - L);
+        ctx.lineTo(f.x, f.y + L);
+        ctx.moveTo(f.x - L * 0.55, f.y - L * 0.55);
+        ctx.lineTo(f.x + L * 0.55, f.y + L * 0.55);
+        ctx.moveTo(f.x - L * 0.55, f.y + L * 0.55);
+        ctx.lineTo(f.x + L * 0.55, f.y - L * 0.55);
         ctx.stroke();
       }
     }
