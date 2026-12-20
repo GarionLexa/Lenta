@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lenta-cache-v5';
+const CACHE_NAME = 'lenta-ny-snowman-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,11 @@ self.addEventListener('install', (e) => {
       // Внешние ресурсы — опционально (не ломают установку при ошибке)
       try {
         await cache.addAll([
+    './geo-coords.js',
+    './geofence.js',
+    './newyear.js',
+    './snowman.mp3',
+
           'https://cdn.tailwindcss.com',
           'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap'
         ]);
