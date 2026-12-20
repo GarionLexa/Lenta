@@ -49,9 +49,33 @@
 @keyframes danceGirls { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-4px) rotate(4deg); } }
 @keyframes danceMech { 0% { transform: translateY(0) rotate(0deg); } 100% { transform: translateY(-4px) rotate(-4deg); } }
 
-.disco-ball { position: absolute; top: 0; left: 50%; transform: translate(-50%, -150%); transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; opacity: 0; z-index: 40; pointer-events: none; }
-.disco-ball.dropped { transform: translate(-50%, 5px); opacity: 1; }
-.disco-ball-inner { width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #fff, #d1d5db, #6b7280); box-shadow: inset -5px -5px 10px rgba(0,0,0,0.4), 0 0 20px rgba(255,255,255,0.4); position: relative; z-index: 2; }
-.disco-rays { position: absolute; top: 50%; left: 50%; width: 200px; height: 200px; margin-left: -100px; margin-top: -100px; background: conic-gradient(from 0deg, transparent 0deg 20deg, rgba(255, 255, 255, 0.4) 20deg 40deg, transparent 40deg 60deg, rgba(255, 255, 255, 0.4) 60deg 80deg, transparent 80deg 100deg, rgba(255, 255, 255, 0.4) 100deg 120deg, transparent 120deg 140deg, rgba(255, 255, 255, 0.4) 140deg 160deg, transparent 160deg 180deg, rgba(255, 255, 255, 0.4) 180deg 200deg, transparent 200deg 220deg, rgba(255, 255, 255, 0.4) 220deg 240deg, transparent 240deg 260deg, rgba(255, 255, 255, 0.4) 260deg 280deg, transparent 280deg 300deg, rgba(255, 255, 255, 0.4) 300deg 320deg, transparent 320deg 340deg, rgba(255, 255, 255, 0.4) 340deg 360deg); border-radius: 50%; opacity: 0; transition: opacity 0.3s; animation: spinRays 6s linear infinite; z-index: 1; }
-.disco-ball.dropped .disco-rays { opacity: 1; }
+/* --- ДИСКОШАР --- */
+/* Висит на верёвочке над персонажами и опускается, когда играет музыка (подсолнух или снеговик) */
+.disco-ball { position: absolute; top: -9px; left: 50%; width: 0; height: 0; z-index: 30; pointer-events: none; }
+.disco-rig { position: absolute; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; transform: translate(-50%, -58px); opacity: 0; transition: transform 0.7s cubic-bezier(0.22, 1.28, 0.36, 1), opacity 0.3s ease; will-change: transform, opacity; }
+.disco-ball.dropped .disco-rig { transform: translate(-50%, 0); opacity: 1; }
+.disco-rope { width: 2px; height: 10px; border-radius: 1px; background: repeating-linear-gradient(180deg, #94a3b8 0 2px, #e2e8f0 2px 4px); }
+.disco-head { position: relative; width: 32px; height: 32px; }
+.disco-sphere { position: relative; z-index: 2; display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.35)); animation: discoSway 1.6s ease-in-out infinite alternate; animation-play-state: paused; transform-origin: 50% 4%; }
+.disco-ball.dropped .disco-sphere { animation-play-state: running; }
+.disco-tiles { animation: discoTiles 2.6s linear infinite; animation-play-state: paused; }
+.disco-ball.dropped .disco-tiles { animation-play-state: running; }
+.disco-glow { position: absolute; inset: -14px; z-index: 0; border-radius: 50%; background: radial-gradient(circle, rgba(255, 236, 130, 0.8) 0%, rgba(125, 211, 252, 0.32) 42%, rgba(244, 114, 182, 0) 70%); opacity: 0; transition: opacity 0.35s ease; }
+.disco-ball.dropped .disco-glow { opacity: 1; }
+.disco-beams { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; z-index: 1; border-radius: 50%; opacity: 0; transition: opacity 0.35s ease; background: repeating-conic-gradient(from 0deg, rgba(253, 203, 5, 0.5) 0deg 9deg, rgba(253, 203, 5, 0) 12deg 45deg, rgba(56, 189, 248, 0.45) 45deg 54deg, rgba(56, 189, 248, 0) 57deg 90deg, rgba(244, 114, 182, 0.45) 90deg 99deg, rgba(244, 114, 182, 0) 102deg 135deg, rgba(52, 211, 153, 0.4) 135deg 144deg, rgba(52, 211, 153, 0) 147deg 180deg); -webkit-mask-image: radial-gradient(circle, transparent 0 12px, #000 14px 22px, transparent 38px); mask-image: radial-gradient(circle, transparent 0 12px, #000 14px 22px, transparent 38px); animation: spinRays 9s linear infinite; animation-play-state: paused; }
+@media (max-width: 640px) {
+  .disco-beams { width: 74px; height: 74px; margin: -37px 0 0 -37px; -webkit-mask-image: radial-gradient(circle, transparent 0 12px, #000 14px 21px, transparent 36px); mask-image: radial-gradient(circle, transparent 0 12px, #000 14px 21px, transparent 36px); }
+}
+.disco-ball.dropped .disco-beams { opacity: 1; animation-play-state: running; }
+.disco-spark { position: absolute; z-index: 3; width: 9px; height: 9px; background: #fde047; clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); filter: drop-shadow(0 0 3px rgba(250, 204, 21, 0.95)); opacity: 0; animation: discoSpark 1.5s ease-in-out infinite; animation-play-state: paused; }
+.disco-ball.dropped .disco-spark { animation-play-state: running; }
+.disco-spark.s1 { top: -8px; left: -12px; }
+.disco-spark.s2 { top: 1px; right: -14px; width: 7px; height: 7px; animation-delay: 0.5s; background: #7dd3fc; filter: drop-shadow(0 0 3px rgba(56, 189, 248, 0.95)); }
+.disco-spark.s3 { bottom: -5px; left: -8px; width: 6px; height: 6px; animation-delay: 0.95s; }
+@keyframes discoSway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes discoTiles { from { transform: translateX(0); } to { transform: translateX(-16px); } }
+@keyframes discoSpark { 0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 @keyframes spinRays { 100% { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .disco-sphere, .disco-tiles, .disco-beams, .disco-spark { animation: none !important; }
+}

@@ -446,8 +446,47 @@ html.very-large-text .text-sm   { font-size: 18px !important; }
       <div id="bubbleMarina" class="story-bubble actor-marina"><div class="story-bubble-inner"></div></div>
       <div id="bubbleMech" class="story-bubble actor-mech"><div class="story-bubble-inner"></div></div>
       
-      <!-- ДИСКОШАР -->
-      <div id="discoBall" class="disco-ball"><div class="disco-ball-inner"></div><div class="disco-rays"></div></div>
+      <!-- ДИСКОШАР: опускается на верёвочке, когда включают музыку (подсолнух или снеговик) -->
+      <div id="discoBall" class="disco-ball" aria-hidden="true">
+        <div class="disco-rig">
+          <span class="disco-rope"></span>
+          <div class="disco-head">
+            <span class="disco-beams"></span>
+            <span class="disco-glow"></span>
+            <svg class="disco-sphere" viewBox="0 0 64 64">
+              <defs>
+                <pattern id="discoTiles" width="16" height="16" patternUnits="userSpaceOnUse">
+                  <rect width="16" height="16" fill="#475569"/>
+                  <rect x="0.7" y="0.7" width="6.6" height="6.6" rx="0.8" fill="#f8fafc"/>
+                  <rect x="8.7" y="0.7" width="6.6" height="6.6" rx="0.8" fill="#cbd5e1"/>
+                  <rect x="-3.3" y="8.7" width="6.6" height="6.6" rx="0.8" fill="#e2e8f0"/>
+                  <rect x="4.7" y="8.7" width="6.6" height="6.6" rx="0.8" fill="#fde68a"/>
+                  <rect x="12.7" y="8.7" width="6.6" height="6.6" rx="0.8" fill="#bae6fd"/>
+                </pattern>
+                <radialGradient id="discoShade" cx="34%" cy="28%" r="78%">
+                  <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+                  <stop offset="0.32" stop-color="#ffffff" stop-opacity="0"/>
+                  <stop offset="0.68" stop-color="#0f172a" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#0f172a" stop-opacity="0.72"/>
+                </radialGradient>
+                <clipPath id="discoClip"><circle cx="32" cy="32" r="25"/></clipPath>
+              </defs>
+              <circle cx="32" cy="32" r="25" fill="#94a3b8"/>
+              <g clip-path="url(#discoClip)">
+                <g class="disco-tiles"><rect x="0" y="0" width="96" height="64" fill="url(#discoTiles)"/></g>
+                <circle cx="32" cy="32" r="25" fill="url(#discoShade)"/>
+                <ellipse cx="23" cy="19" rx="9" ry="5.5" fill="#ffffff" opacity="0.85" transform="rotate(-28 23 19)"/>
+                <ellipse cx="43" cy="45" rx="7" ry="3" fill="#fb7185" opacity="0.35" transform="rotate(-30 43 45)"/>
+                <ellipse cx="45" cy="22" rx="3" ry="1.6" fill="#38bdf8" opacity="0.4" transform="rotate(35 45 22)"/>
+              </g>
+              <circle cx="32" cy="32" r="25" fill="none" stroke="#334155" stroke-opacity="0.55" stroke-width="1.5"/>
+              <rect x="28" y="3" width="8" height="8" rx="2.5" fill="#64748b"/>
+              <circle cx="32" cy="6" r="2" fill="#e2e8f0"/>
+            </svg>
+            <i class="disco-spark s1"></i><i class="disco-spark s2"></i><i class="disco-spark s3"></i>
+          </div>
+        </div>
+      </div>
       
       <div class="w-full h-14 relative flex items-center justify-center overflow-visible" id="mechanicSvgContainer">
         <svg viewBox="0 0 240 60" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-full h-full text-gray-500 dark:text-gray-400 group-hover:text-emerald-500 transition-colors normal-mode overflow-visible drop-shadow-sm" id="mechanicSvgElement">
@@ -896,8 +935,31 @@ function toggleTextSize() {
   showToast(currentSize === 0 ? "Текст обычного размера" : (currentSize === 1 ? "🔎 Крупный текст" : "🔎 Очень крупный текст"));
 }
 
-// ========== СЛАЙДЕР ==========
+// ========== СЛАЙДЕР / МУЗЫКА / ДИСКОШАР ==========
+// Музыка звучит из двух источников: фоновая (тап по подсолнуху) и песня снеговика (newyear.js).
+// Дискошар и танцы персонажей включаются от любого из них; логотип крутится только от фоновой.
 const bgMusic = document.getElementById('bgMusic'); bgMusic.volume = 0.45; let isMusicPlaying = false;
+let isSnowmanMusicPlaying = false;
+function isPartyMusicPlaying() { return isMusicPlaying || isSnowmanMusicPlaying; }
+function syncMusicUi() {
+  const party = isPartyMusicPlaying();
+  document.getElementById('logoImage').classList.toggle('record-spin', isMusicPlaying);
+  document.getElementById('controlPanel').classList.toggle('dancing', party);
+  document.getElementById('discoBall').classList.toggle('dropped', party);
+}
+// Вызывается из newyear.js, когда песня снеговика включается или останавливается
+window.setSnowmanMusicPlaying = function (playing) {
+  playing = !!playing;
+  if (isSnowmanMusicPlaying === playing) return;
+  isSnowmanMusicPlaying = playing;
+  if (playing) { abortStory(); clearTimeout(storyTimer); }
+  syncMusicUi();
+  if (!isPartyMusicPlaying()) startStoryTimer();
+};
+// Реагируем на реальное состояние фоновой музыки: её также ставит на паузу снеговик
+bgMusic.addEventListener('play', () => { isMusicPlaying = true; abortStory(); clearTimeout(storyTimer); syncMusicUi(); startAutoScroll(); });
+bgMusic.addEventListener('pause', () => { isMusicPlaying = false; syncMusicUi(); stopAutoScroll(); if (!isPartyMusicPlaying()) startStoryTimer(); });
+
 let autoScrollAnimationId = null; const citySlider = document.getElementById('citySlider'); let virtualScrollX = 0; let lastActualScrollLeft = 0; let isMouseDown = false, startX, scrollLeftPos;
 citySlider.addEventListener('mousedown', (e) => { if (isMusicPlaying) return; isMouseDown = true; citySlider.style.cursor = 'grabbing'; startX = e.pageX - citySlider.offsetLeft; scrollLeftPos = citySlider.scrollLeft; });
 citySlider.addEventListener('mouseleave', () => { isMouseDown = false; citySlider.style.cursor = 'grab'; });
@@ -908,41 +970,22 @@ let lastLogoTapTime = 0, logoTapTimeout;
 function handleLogoTap() { unlockAudio(); const now = Date.now(); if (now - lastLogoTapTime < 400) { clearTimeout(logoTapTimeout); fullStopMusic(); } else logoTapTimeout = setTimeout(togglePlayPause, 400); lastLogoTapTime = now; }
 
 function togglePlayPause() {
-  const logo = document.getElementById('logoImage');
-  const controlPanel = document.getElementById('controlPanel');
-  const discoBall = document.getElementById('discoBall');
-  
-  if (isMusicPlaying) { 
-    bgMusic.pause(); 
-    isMusicPlaying = false; 
-    logo.classList.remove('record-spin'); 
-    controlPanel.classList.remove('dancing');
-    discoBall.classList.remove('dropped');
-    stopAutoScroll(); 
-    startStoryTimer(); 
-  } 
-  else { 
-    abortStory(); 
-    clearTimeout(storyTimer); 
-    const p = bgMusic.play(); 
-    if (p !== undefined) { 
-      p.then(() => { 
-        isMusicPlaying = true; 
-        logo.classList.add('record-spin'); 
-        controlPanel.classList.add('dancing');
-        discoBall.classList.add('dropped');
-        startAutoScroll(); 
-      }).catch(() => showToast("Не удалось запустить музыку 🔇")); 
-    } 
+  if (isMusicPlaying || !bgMusic.paused) { bgMusic.pause(); return; }
+  abortStory(); clearTimeout(storyTimer);
+  const p = bgMusic.play();
+  if (p !== undefined) {
+    // Страховка на случай, если воспроизведение уже перехватил снеговик
+    p.then(() => { if (!bgMusic.paused) { isMusicPlaying = true; syncMusicUi(); startAutoScroll(); } })
+     .catch((err) => { if (err && err.name === 'AbortError') return; showToast("Не удалось запустить музыку 🔇"); });
   }
 }
 function fullStopMusic() { 
   bgMusic.pause(); 
   bgMusic.currentTime = 0; 
+  // Двойной тап по подсолнуху — полный стоп всей музыки, включая песню снеговика
+  if (typeof window.stopSnowmanMusic === 'function') window.stopSnowmanMusic();
   isMusicPlaying = false; 
-  document.getElementById('logoImage').classList.remove('record-spin'); 
-  document.getElementById('controlPanel').classList.remove('dancing');
-  document.getElementById('discoBall').classList.remove('dropped');
+  syncMusicUi(); 
   stopAutoScroll(); 
   resetTrucksToStart(); 
   startStoryTimer(); 
@@ -1466,9 +1509,9 @@ const storyList = window.stories || []; let isStoryPlaying = false, storyTimer =
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 async function showBubble(actor, text, duration) { if (!isStoryPlaying) return; const target = actor === 'mech' ? document.getElementById('bubbleMech') : actor === 'sveta' ? document.getElementById('bubbleSveta') : document.getElementById('bubbleMarina'); if (!target) return; target.querySelector('.story-bubble-inner').innerText = text; target.classList.add('active'); await sleep(duration); target.classList.remove('active'); await sleep(400); }
 function triggerAction(actor, action) { if (!isStoryPlaying) return; const sveta = document.getElementById('svetaBody'), marina = document.getElementById('marinaBody'), mech = document.getElementById('mechBody'), sweat = document.getElementById('sweatDrop'); [sveta, marina, mech].forEach(el => el && el.classList.remove('laughing')); sweat && sweat.classList.remove('show-sweat'); const target = actor === 'sveta' ? sveta : actor === 'marina' ? marina : mech; if (target && action === 'laughing') target.classList.add('laughing'); if (actor === 'mech' && action === 'sweat' && sweat) sweat.classList.add('show-sweat'); }
-async function playStory() { if (isMusicPlaying || isStoryPlaying || storyList.length === 0) return; isStoryPlaying = true; document.getElementById('controlPanel').classList.add('story-mode'); await sleep(800); if (!isStoryPlaying) return; const story = storyList[Math.floor(Math.random() * storyList.length)]; for (const line of story.dialogues) { if (!isStoryPlaying) break; triggerAction(line.actor, line.action); await showBubble(line.actor, line.text, line.time); } if (isStoryPlaying) abortStory(); }
+async function playStory() { if (isPartyMusicPlaying() || isStoryPlaying || storyList.length === 0) return; isStoryPlaying = true; document.getElementById('controlPanel').classList.add('story-mode'); await sleep(800); if (!isStoryPlaying) return; const story = storyList[Math.floor(Math.random() * storyList.length)]; for (const line of story.dialogues) { if (!isStoryPlaying) break; triggerAction(line.actor, line.action); await showBubble(line.actor, line.text, line.time); } if (isStoryPlaying) abortStory(); }
 function abortStory() { isStoryPlaying = false; document.getElementById('controlPanel').classList.remove('story-mode'); ['bubbleSveta','bubbleMarina','bubbleMech'].forEach(id => document.getElementById(id).classList.remove('active')); ['svetaBody','marinaBody','mechBody'].forEach(id => document.getElementById(id).classList.remove('laughing')); document.getElementById('sweatDrop').classList.remove('show-sweat'); }
-function startStoryTimer() { clearTimeout(storyTimer); storyTimer = setInterval(() => { if (!isMusicPlaying && !isStoryPlaying) playStory(); }, 30000); }
+function startStoryTimer() { clearTimeout(storyTimer); storyTimer = setInterval(() => { if (!isPartyMusicPlaying() && !isStoryPlaying) playStory(); }, 30000); }
 
 function updateSpeedLimit() { const m = new Date().getMonth(); const isWinter = m === 11 || m === 0 || m === 1 || m === 2 || m === 10; document.getElementById('speedLimitNumber').innerText = isWinter ? '60' : '80'; const icon = document.getElementById('seasonIcon'); if (isWinter) { icon.innerText = '❄️'; icon.className = 'absolute -bottom-1 -right-2 w-5 h-5 bg-blue-50 border-blue-200 flex items-center justify-center text-[10px] shadow-sm border rounded-full'; } else { icon.innerText = '☀️'; icon.className = 'absolute -bottom-1 -right-2 w-5 h-5 bg-amber-50 border-amber-200 flex items-center justify-center text-[10px] shadow-sm border rounded-full'; } }
 
@@ -1527,7 +1570,7 @@ if (!navigator.onLine) { const b = document.getElementById('offlineBanner'); if 
   
   buildCitySlider(); updateSpeedLimit(); renderCards();
   setTimeout(() => citySlider.dispatchEvent(new Event('scroll')), 100);
-  setTimeout(() => { if (!isMusicPlaying) playStory(); startStoryTimer(); }, 5000);
+  setTimeout(() => { if (!isPartyMusicPlaying()) playStory(); startStoryTimer(); }, 5000);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ['navModal','contactsModal','monetkaModal','mechanicModal','calendarModal','storePickerModal','techPickerModal','customTaskModal','importConfirmModal','timePickerModal','addTechModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); } });
 })();
 </script>

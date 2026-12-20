@@ -327,6 +327,15 @@
   // ---------- Snowman audio ----------
   var snowAudio = null;
 
+  function notifyParty(playing) {
+    if (typeof window.setSnowmanMusicPlaying === 'function') window.setSnowmanMusicPlaying(playing);
+  }
+
+  function handleSnowmanStopped() {
+    stopDance();
+    notifyParty(false);
+  }
+
   function ensureSnowAudio() {
     if (snowAudio) return snowAudio;
     snowAudio = document.createElement('audio');
@@ -335,11 +344,11 @@
     snowAudio.style.display = 'none';
     document.body.appendChild(snowAudio);
 
-    snowAudio.addEventListener('ended', stopDance);
-    snowAudio.addEventListener('pause', stopDance);
+    snowAudio.addEventListener('ended', handleSnowmanStopped);
+    snowAudio.addEventListener('pause', handleSnowmanStopped);
     snowAudio.addEventListener('error', function () {
       showToast('Не удалось загрузить песню снеговика');
-      stopDance();
+      handleSnowmanStopped();
     });
     return snowAudio;
   }
@@ -374,24 +383,30 @@
 
   function stopSnowmanSong() {
     if (snowAudio && !snowAudio.paused) snowAudio.pause();
-    stopDance();
+    handleSnowmanStopped();
   }
+  // Двойной тап по подсолнуху (полный стоп) останавливает и песню снеговика
+  window.stopSnowmanMusic = stopSnowmanSong;
 
   function toggleSnowmanSong() {
     ensureSnowAudio();
     if (snowAudio && !snowAudio.paused && !snowAudio.ended) {
-      snowAudio.pause(); stopDance(); return;
+      snowAudio.pause(); handleSnowmanStopped(); return;
     }
     var bg = document.getElementById('bgMusic');
-    if (bg && !bg.paused) bg.pause();
-
     var s = getNextDanceStyle();
     if (!snowAudio.src) snowAudio.src = SNOW_AUDIO_SRC;
     snowAudio.currentTime = 0;
+    // Сначала сообщаем приложению, что музыка теперь от снеговика: так дискошар
+    // не поднимется в момент паузы фоновой музыки (bg.pause() ниже)
+    notifyParty(true);
+    if (bg && !bg.paused) bg.pause();
 
     var p = snowAudio.play();
     if (p && p.then) {
-      p.then(function () { startDance(s); }).catch(function () {
+      p.then(function () { startDance(s); }).catch(function (err) {
+        handleSnowmanStopped();
+        if (err && err.name === 'AbortError') return;
         showToast('Не удалось запустить песню снеговика');
       });
     } else { startDance(s); }
@@ -400,6 +415,7 @@
   function bindBackgroundMusic() {
     var bg = document.getElementById('bgMusic');
     if (!bg) return;
+    // Фоновая музыка с подсолнуха перебивает песню снеговика
     bg.addEventListener('play', stopSnowmanSong);
   }
 
