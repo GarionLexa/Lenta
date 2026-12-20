@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lenta-cache-v6';
+const CACHE_NAME = 'lenta-cache-v7';
 const ASSETS = [
   './',
   './index.html',

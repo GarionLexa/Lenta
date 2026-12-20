@@ -930,13 +930,7 @@ function togglePlayPause() {
         isMusicPlaying = true; 
         logo.classList.add('record-spin'); 
         controlPanel.classList.add('dancing');
-        
-        // Проверяем время: если ночь (после 19:00) — опускаем дискошар
-        const hour = new Date().getHours();
-        if (hour >= 19 || hour < 6) {
-           discoBall.classList.add('dropped');
-        }
-        
+        discoBall.classList.add('dropped');
         startAutoScroll(); 
       }).catch(() => showToast("Не удалось запустить музыку 🔇")); 
     } 
