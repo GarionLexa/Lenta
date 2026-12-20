@@ -204,7 +204,59 @@
       #ny-snowman.ny-lambada svg,
       #ny-snowman.ny-breakdance svg { animation: none; }
     }
-  `;
+  
+    /* ===== Дискошар: компактный, в правом верхнем углу ===== */
+    #discoBall { display: none !important; }
+    #discoBall.ny-disco-on {
+      display: block !important;
+      position: fixed !important;
+      top: 64px !important;
+      right: 16px !important;
+      left: auto !important;
+      bottom: auto !important;
+      width: 62px !important;
+      height: 62px !important;
+      z-index: 45 !important;
+      pointer-events: none !important;
+      transform: none !important;
+      margin: 0 !important;
+    }
+    #discoBall .disco-ball-inner {
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 50% !important;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #b3e5fc 40%, #0288d1 90%) !important;
+      box-shadow: 0 0 22px 5px rgba(129,212,250,.65) !important;
+      animation: ny-disco-spin 6s linear infinite !important;
+    }
+    #discoBall .disco-rays {
+      position: absolute !important;
+      inset: -22px !important;
+      background: conic-gradient(
+        from 0deg,
+        rgba(255,255,255,0) 0deg,
+        rgba(255,255,255,.35) 10deg,
+        rgba(255,255,255,0) 20deg,
+        rgba(255,255,255,0) 90deg,
+        rgba(255,255,255,.35) 100deg,
+        rgba(255,255,255,0) 110deg,
+        rgba(255,255,255,0) 180deg,
+        rgba(255,255,255,.35) 190deg,
+        rgba(255,255,255,0) 200deg,
+        rgba(255,255,255,0) 270deg,
+        rgba(255,255,255,.35) 280deg,
+        rgba(255,255,255,0) 290deg
+      ) !important;
+      animation: ny-disco-spin 12s linear infinite reverse !important;
+      opacity: .65 !important;
+      pointer-events: none !important;
+      border-radius: 50% !important;
+    }
+    @keyframes ny-disco-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    #controlPanel.dancing { animation: none !important; }
+    #controlPanel { animation: none !important; }
+    #logoImage.record-spin { animation: none !important; }
+`;
   document.head.appendChild(style);
 
   // ---------- Garland ----------

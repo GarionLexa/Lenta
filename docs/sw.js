@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lenta-disco-v19';
+const CACHE_NAME = 'lenta-disco-v20';
 const ASSETS = [
   './',
   './index.html',
