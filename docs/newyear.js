@@ -510,6 +510,14 @@
   }
 
   // ---------- Init ----------
+  function bindDiscoMusic() {
+    var bg = document.getElementById('bgMusic');
+    var db = document.getElementById('discoBall');
+    if (!bg || !db) return;
+    bg.addEventListener('play', function () { db.classList.add('ny-disco-on'); });
+    bg.addEventListener('pause', function () { db.classList.remove('ny-disco-on'); });
+    bg.addEventListener('ended', function () { db.classList.remove('ny-disco-on'); });
+  }
   function init() {
     if (!document.body) return;
     buildGarland();
@@ -517,7 +525,7 @@
     buildBadge();
     if (enabled) startSnow();
     showGreeting();
-    bindBackgroundMusic();
+    bindBackgroundMusic(); bindDiscoMusic();
     bindScrollHide();
 
     window.addEventListener('resize', function () {

@@ -4,7 +4,6 @@
   var style = document.createElement('style');
   style.id = 'winter-styles';
   style.textContent =
-    '#discoBall, #discoBall * { display: none !important; visibility: hidden !important; opacity: 0 !important; }' +
     '#winter-icicles { position: fixed; top: 0; left: 0; right: 0; height: 48px; z-index: 46; pointer-events: none; overflow: hidden; }' +
     '#winter-icicles .icicle { position: absolute; top: 0; width: 12px; height: 100%; background: linear-gradient(to bottom, rgba(200,235,255,.95) 0%, rgba(180,220,255,.7) 55%, rgba(180,220,255,0) 100%); clip-path: polygon(50% 100%, 0 0, 100% 0); filter: drop-shadow(0 2px 4px rgba(80,150,220,.4)); animation: icicleShine 3s ease-in-out infinite; }' +
     '@keyframes icicleShine { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }' +
@@ -21,26 +20,6 @@
     '@keyframes snowmanBreath { 0%, 100% { opacity: .2; transform: translate(0, 0) scale(.7); } 50% { opacity: .85; transform: translate(8px, -6px) scale(1.3); } }' +
     '@media (prefers-reduced-motion: reduce) { #winter-icicles .icicle, #winter-stars .wstar, #ny-snowman.ny-breathing::after { animation: none; } }';
   document.head.appendChild(style);
-
-  function suppressDiscoBall() {
-    var el = document.getElementById('discoBall');
-    if (!el) return;
-    el.classList.remove('dropped');
-    el.style.display = 'none';
-  }
-
-  function startDiscoWatch() {
-    suppressDiscoBall();
-    if (!document.body) return;
-    var obs = new MutationObserver(function () {
-      var el = document.getElementById('discoBall');
-      if (el && (el.classList.contains('dropped') || el.style.display !== 'none')) {
-        el.classList.remove('dropped');
-        el.style.display = 'none';
-      }
-    });
-    obs.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
-  }
 
   function buildIcicles() {
     if (document.getElementById('winter-icicles')) return;
@@ -97,7 +76,6 @@
 
   function init() {
     if (!document.body) return;
-    startDiscoWatch();
     buildIcicles();
     buildFrost();
     buildStars();
