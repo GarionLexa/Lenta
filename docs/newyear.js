@@ -482,9 +482,15 @@
   }
 
   function showGreeting() {
+    var now = new Date();
+    var m = now.getMonth();
+    var d = now.getDate();
+    var _nySeasonGate = (m === 11 && d >= 20) || (m === 0 && d <= 14);
+    if (!_nySeasonGate) return;
+
     if (sessionStorage.getItem('ny_greeted')) return;
     sessionStorage.setItem('ny_greeted', '1');
-    showToast('🎄 С Новым годом! ❄️');
+    showToast(_nyGreetingText());
   }
 
   // ---------- Скрытие кнопок во время прокрутки ----------

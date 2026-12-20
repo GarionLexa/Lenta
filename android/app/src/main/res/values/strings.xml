@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Lenta Navigator</string>
-    <string name="title_activity_main">Lenta Navigator</string>
+    <string name="app_name">ЛЕНТА Логистика</string>
+    <string name="title_activity_main">ЛЕНТА Логистика</string>
     <string name="package_name">com.garionlexa.lenta</string>
     <string name="custom_url_scheme">com.garionlexa.lenta</string>
 </resources>
