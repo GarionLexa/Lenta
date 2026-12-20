@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lenta-cache-v5';
+const CACHE_NAME = 'lenta-cache-v6';
 const ASSETS = [
   './',
   './index.html',
@@ -11,9 +11,10 @@ const ASSETS = [
   './offline.html'
 ];
 
-// Установка: кэшируем локальные + пытаемся внешние
+// Установка: кэшируем локальные + пытаемся внешние.
+// Новый SW не активируется сам — он ждёт команды со страницы (кнопка «Обновить»
+// в баннере → applyUpdate → postMessage('SKIP_WAITING')), см. обработчик message ниже.
 self.addEventListener('install', (e) => {
-  self.skipWaiting();
   e.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
       await cache.addAll(ASSETS);
@@ -28,6 +29,11 @@ self.addEventListener('install', (e) => {
       }
     })
   );
+});
+
+// Активация по команде из приложения (только после согласия пользователя)
+self.addEventListener('message', (e) => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
 });
 
 // Активация: чистим старые кэши

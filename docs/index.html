@@ -724,23 +724,41 @@ window.saveCustomTask = function() {
 };
 window.openStorePicker = function() { if (!selectedDate) { showToast("Сначала выберите день в календаре!"); return; } playTickSound(); document.getElementById('storePickerModal').classList.remove('hidden'); document.getElementById('pickerSearch').value = ''; renderPickerStores(); };
 window.closeStorePicker = function() { document.getElementById('storePickerModal').classList.add('hidden'); };
+// ===== ЕДИНЫЙ СПРАВОЧНИК БРЕНДОВ =====
+// Определение бренда и его оформление живут в одном месте и используются
+// пикером магазинов, карточками, поиском и автокомплитом.
+const BRAND = { LENTA: 'ЛЕНТА', OKEY: "О'КЕЙ", MOLL: 'РЦ МОЛЛ', MONETKA: 'МОНЕТКА' };
+const BRAND_STYLES = {
+  [BRAND.LENTA]:   { badge: 'bg-lentaYellow text-lentaDark', colorClass: 'border-brand-lenta' },
+  [BRAND.OKEY]:    { badge: 'bg-red-600 text-white',          colorClass: 'border-brand-okey' },
+  [BRAND.MOLL]:    { badge: 'bg-purple-600 text-white',       colorClass: 'border-brand-moll' },
+  [BRAND.MONETKA]: { badge: 'bg-orange-500 text-white',       colorClass: 'border-brand-monetka' }
+};
+function getStoreBrand(store) {
+  const tk = String(store.tk || ''); const addr = store.address || '';
+  if (addr.includes('ОКЕЙ') || tk === '929929') return BRAND.OKEY;
+  if (addr.includes('Молл')) return BRAND.MOLL;
+  if (addr.includes('Монетка') || (tk.startsWith('92') && tk.length > 3)) return BRAND.MONETKA;
+  return BRAND.LENTA;
+}
+function getStoreNumberLabel(store, brand) {
+  const tk = store.tk;
+  if (brand === BRAND.OKEY) return 'ГИПЕРМАРКЕТ';
+  if (brand === BRAND.MOLL) return 'СКЛАД';
+  if (brand === BRAND.MONETKA) return tk !== '-' ? `РЦ ${tk}` : 'РЦ';
+  return tk !== '-' ? `ТК ${tk}` : '';
+}
 window.renderPickerStores = function() {
   const query = document.getElementById('pickerSearch').value.toLowerCase().trim().replace(/['"`]/g, '').replace('окэй','окей');
   const container = document.getElementById('pickerStoreList'); container.innerHTML = ''; const searchWords = query.split(/\s+/).filter(w => w.length > 0);
   const filtered = stores.filter(store => {
-    let brandName = "ЛЕНТА";
-    if (store.address.includes("ОКЕЙ") || store.tk === "929929") brandName = "О'КЕЙ";
-    else if (store.address.includes("Молл")) brandName = "РЦ МОЛЛ";
-    else if (store.address.includes("Монетка") || (store.tk.startsWith("92") && store.tk.length > 3)) brandName = "МОНЕТКА";
+    const brandName = getStoreBrand(store);
     const fullText = `тк ${store.tk} рц ${store.tk} ${store.city} ${store.address} ${brandName}`.toLowerCase().replace(/['"`]/g, '');
     return searchWords.every(word => fullText.includes(word));
   });
   if (filtered.length === 0) { container.innerHTML = `<div class="text-center text-gray-400 py-6 text-sm">Ничего не найдено</div>`; return; }
   filtered.forEach(store => {
-    let brandName = "ЛЕНТА"; let badgeClass = "bg-lentaYellow text-lentaDark";
-    if (store.address.includes("ОКЕЙ") || store.tk === "929929") { brandName = "О'КЕЙ"; badgeClass = "bg-red-600 text-white"; }
-    else if (store.address.includes("Молл")) { brandName = "РЦ МОЛЛ"; badgeClass = "bg-purple-600 text-white"; }
-    else if (store.address.includes("Монетка") || (store.tk.startsWith("92") && store.tk.length > 3)) { brandName = "МОНЕТКА"; badgeClass = "bg-orange-500 text-white"; }
+    const brandName = getStoreBrand(store); const badgeClass = BRAND_STYLES[brandName].badge;
     const btn = document.createElement('div'); btn.className = "bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 p-3 rounded-xl border border-white/20 dark:border-white/5 cursor-pointer tactile-btn transition-colors shadow-sm";
     btn.onclick = () => { playTickSound(); saveStoreToDate(store.tk, brandName, store.city, store.address); };
     btn.innerHTML = `<div class="flex items-center gap-2 mb-1"><span class="px-2 py-0.5 rounded text-[10px] font-black uppercase ${badgeClass}">${brandName}</span><span class="text-xs font-bold text-gray-800 dark:text-gray-200">${store.tk !== '-' ? 'ТК/РЦ ' + store.tk : ''}</span><span class="text-[10px] text-gray-500 ml-auto">${store.city}</span></div><div class="text-[10px] text-gray-500 dark:text-gray-400 leading-tight">${store.address}</div>`;
@@ -1270,21 +1288,14 @@ function renderCards() {
       list.sort((a,b) => a.distance - b.distance);
     }
     list.forEach(store => {
-      let brand = "ЛЕНТА";
-      if (store.address.includes("ОКЕЙ") || store.tk === "929929") brand = "О'КЕЙ";
-      else if (store.address.includes("Молл")) brand = "РЦ МОЛЛ";
-      else if (store.address.includes("Монетка") || (store.tk.startsWith("92") && store.tk.length > 3)) brand = "МОНЕТКА";
+      const brand = getStoreBrand(store);
       let match = true;
       if (words.length > 0) { const cleanAddr = store.address.replace(/\b\d{6}\b,?\s*/g, ''); const full = `тк ${store.tk} рц ${store.tk} ${store.city} ${cleanAddr} ${brand}`.toLowerCase().replace(/['"`]/g, ''); match = words.every(w => /^\d+$/.test(w) ? (store.tk === w || new RegExp(`\\b${w}\\b`).test(cleanAddr.toLowerCase())) : full.includes(w)); }
       if (!q && selectedCityFilter !== 'all' && store.city !== selectedCityFilter) return;
       if (!match) return; count++;
       
-      let dispBrand = "ЛЕНТА", badge = "bg-lentaYellow text-lentaDark", num = store.tk !== '-' ? `ТК ${store.tk}` : '';
-      let colorClass = 'border-brand-lenta';
-      
-      if (brand === "О'КЕЙ") { dispBrand = "О'КЕЙ"; badge = "bg-red-500 text-white"; num = "ГИПЕРМАРКЕТ"; colorClass = 'border-brand-okey'; }
-      else if (brand === "РЦ МОЛЛ") { dispBrand = "РЦ МОЛЛ"; badge = "bg-purple-500 text-white"; num = "СКЛАД"; colorClass = 'border-brand-moll'; }
-      else if (brand === "МОНЕТКА") { dispBrand = "МОНЕТКА"; badge = "bg-orange-500 text-white"; num = store.tk !== '-' ? `РЦ ${store.tk}` : "РЦ"; colorClass = 'border-brand-monetka'; }
+      const dispBrand = brand, badge = BRAND_STYLES[brand].badge, num = getStoreNumberLabel(store, brand);
+      const colorClass = BRAND_STYLES[brand].colorClass;
       
       const is24C = store.is24_7 ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20' : 'bg-gray-500/10 text-gray-500 border-gray-500/20';
       const is24T = store.is24_7 ? '24/7' : `${store.start}–${store.end}`;
@@ -1327,13 +1338,7 @@ window.toggleFav = function(id, e) { if (e) e.stopPropagation(); playTickSound()
 function debounce(fn, delay) { let t; return function(...a) { clearTimeout(t); t = setTimeout(() => fn.apply(this, a), delay); }; }
 function getDropdownItemHTML(item) {
   if (item.isTech) return `<div class="flex items-center gap-2 mb-1"><span class="text-[10px] bg-orange-500 text-white px-2 py-0.5 rounded font-black uppercase shadow-sm">${item.type}</span><span class="font-bold text-xs text-orange-600">${item.city || ''}</span></div><div class="text-[11px] font-bold text-gray-800 dark:text-gray-200">${item.name}</div><div class="text-[10px] text-gray-500">${item.address}</div>`;
-  let b = "ЛЕНТА", badge = "bg-lentaYellow text-lentaDark";
-  if (item.address.includes("ОКЕЙ") || item.tk === "929929") { b = "О'КЕЙ"; badge = "bg-red-600 text-white"; }
-  else if (item.address.includes("Молл")) { b = "РЦ МОЛЛ"; badge = "bg-purple-600 text-white"; }
-  else if (item.address.includes("Монетка") || (item.tk.startsWith("92") && item.tk.length > 3)) { b = "МОНЕТКА"; badge = "bg-orange-500 text-white"; }
-  let num = item.tk !== '-' ? `ТК ${item.tk}` : b;
-  if (item.tk.startsWith("92") && item.tk.length > 3 && item.tk !== "929929") num = `РЦ ${item.tk}`;
-  if (item.tk === '-') num = b;
+  const b = getStoreBrand(item), badge = BRAND_STYLES[b].badge, num = getStoreNumberLabel(item, b) || b;
   const clean = item.address.replace('ООО "Лента", ','').replace('РЦ "Монетка", ','');
   return `<div class="flex items-center gap-2 mb-1"><span class="text-[10px] ${badge} px-2 py-0.5 rounded shadow-sm font-black uppercase">${num}</span><span class="font-bold text-xs text-lentaBlue dark:text-blue-300">${item.city}</span></div><div class="text-[11px] text-gray-500 leading-tight">${clean}</div>`;
 }
@@ -1367,7 +1372,7 @@ const handleSearchInput = function() {
   
   // УНИВЕРСАЛЬНЫЙ ПОИСК (ТЕХПОМОЩЬ + МАГАЗИНЫ)
   const techMatches = allTech.filter(st => { const full = `${st.type} ${st.name} ${st.address} ${st.desc || ''} ${st.city || ''}`.toLowerCase(); return words.every(w => full.includes(w)); }).map(st => ({...st, isTech: true}));
-  const storeMatches = stores.filter(store => { let brand = "ЛЕНТА"; if (store.address.includes("ОКЕЙ") || store.tk === "929929") brand = "О'КЕЙ"; else if (store.address.includes("Молл")) brand = "РЦ МОЛЛ"; else if (store.address.includes("Монетка") || (store.tk.startsWith("92") && store.tk.length > 3)) brand = "МОНЕТКА"; const clean = store.address.replace(/\b\d{6}\b,?\s*/g, ''); const full = `тк ${store.tk} рц ${store.tk} ${store.city} ${clean} ${brand}`.toLowerCase().replace(/['"`]/g, ''); return words.every(w => /^\d+$/.test(w) ? (store.tk === w || new RegExp(`\\b${w}\\b`).test(clean.toLowerCase())) : full.includes(w)); }).map(store => ({...store, isTech: false}));
+  const storeMatches = stores.filter(store => { const brand = getStoreBrand(store); const clean = store.address.replace(/\b\d{6}\b,?\s*/g, ''); const full = `тк ${store.tk} рц ${store.tk} ${store.city} ${clean} ${brand}`.toLowerCase().replace(/['"`]/g, ''); return words.every(w => /^\d+$/.test(w) ? (store.tk === w || new RegExp(`\\b${w}\\b`).test(clean.toLowerCase())) : full.includes(w)); }).map(store => ({...store, isTech: false}));
   
   const suggestions = [...techMatches, ...storeMatches];
   
@@ -1474,7 +1479,7 @@ function startStoryTimer() { clearTimeout(storyTimer); storyTimer = setInterval(
 function updateSpeedLimit() { const m = new Date().getMonth(); const isWinter = m === 11 || m === 0 || m === 1 || m === 2 || m === 10; document.getElementById('speedLimitNumber').innerText = isWinter ? '60' : '80'; const icon = document.getElementById('seasonIcon'); if (isWinter) { icon.innerText = '❄️'; icon.className = 'absolute -bottom-1 -right-2 w-5 h-5 bg-blue-50 border-blue-200 flex items-center justify-center text-[10px] shadow-sm border rounded-full'; } else { icon.innerText = '☀️'; icon.className = 'absolute -bottom-1 -right-2 w-5 h-5 bg-amber-50 border-amber-200 flex items-center justify-center text-[10px] shadow-sm border rounded-full'; } }
 
 // ========== PWA ==========
-let deferredInstallPrompt = null; let waitingWorker = null;
+let deferredInstallPrompt = null; let waitingWorker = null; let updateActivated = false;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; const b = document.getElementById('installPwaBtn'); if (b) b.classList.remove('hidden'); });
 window.installPwa = function() { if (!deferredInstallPrompt) { showToast("Откройте меню Chrome → «Добавить на главный экран»"); return; } playTickSound(); deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.then((c) => { if (c.outcome === 'accepted') showToast("✅ Приложение установлено!"); deferredInstallPrompt = null; const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); }); };
 window.addEventListener('appinstalled', () => { const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); showToast("🎉 Приложение на главном экране!"); });
@@ -1484,10 +1489,20 @@ window.applyUpdate = function() {
   showToast("⏳ Обновляем приложение...");
   const btn = document.querySelector('#updateBanner button');
   if (btn) { btn.textContent = 'Ждите...'; btn.style.opacity = '0.7'; btn.disabled = true; }
-  if (waitingWorker) waitingWorker.postMessage('SKIP_WAITING');
-  setTimeout(() => { window.location.reload(); }, 800);
+  // Если ждущего воркера нет (например, он уже активировался) — просто перезагружаемся
+  if (!waitingWorker) { window.location.reload(); return; }
+  updateActivated = false;
+  // Новый SW ждёт (см. sw.js) и активируется только по этой команде.
+  // После активации сработает controllerchange → перезагрузка страницы.
+  waitingWorker.postMessage('SKIP_WAITING');
+  // Страховка: если воркер не перехватил управление за 3 секунды — перезагружаемся принудительно
+  setTimeout(() => { if (!updateActivated) window.location.reload(); }, 3000);
 };
 if ('serviceWorker' in navigator) {
+  // Была ли страница под управлением SW до регистрации.
+  // Нужно, чтобы не перезагружать вкладку при самой первой установке (clients.claim).
+  const hadController = !!navigator.serviceWorker.controller;
+  let refreshing = false;
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').then(reg => {
       reg.update(); setInterval(() => reg.update(), 3600000);
@@ -1495,8 +1510,11 @@ if ('serviceWorker' in navigator) {
       reg.addEventListener('updatefound', () => { const nw = reg.installing; if (!nw) return; nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) { waitingWorker = nw; showUpdateBanner(Object.keys(myShifts).length > 0); } }); });
     }).catch(() => {});
   });
-  let refreshing = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshing) return; refreshing = true; window.location.reload(); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    updateActivated = true;
+    if (refreshing) return; refreshing = true;
+    if (hadController) window.location.reload();
+  });
 }
 
 // ========== ИНИЦИАЛИЗАЦИЯ ==========
