@@ -530,6 +530,32 @@
     }, { passive: true });
   }
 
+  // ---------- Заставка при запуске ----------
+  // Разметка и CSS заставки — в index.html (pure-CSS таймлайн: исчезает сама даже без JS).
+  // Здесь: тап/клик пропускает заставку, по концу анимации убираем узел из DOM, показываем приветствие.
+  function initSplash(done) {
+    var sp = document.getElementById('ny-splash');
+    var finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      if (sp && sp.parentNode) sp.parentNode.removeChild(sp);
+      if (typeof done === 'function') done();
+    }
+    if (!sp) { finish(); return; }
+    function skip() {
+      if (sp.classList.contains('ny-splash-skip')) return;
+      sp.classList.add('ny-splash-skip');
+      setTimeout(finish, 330);
+    }
+    sp.addEventListener('animationend', function (e) {
+      if (e.target === sp) finish();
+    });
+    sp.addEventListener('pointerdown', skip);
+    // Страховка: если анимации отключены/не пришли события — снимаем заставку принудительно
+    setTimeout(finish, 3000);
+  }
+
   // ---------- Init ----------
   function init() {
     if (!document.body) return;
@@ -537,7 +563,7 @@
     buildSnowman();
     buildBadge();
     if (enabled) startSnow();
-    showGreeting();
+    initSplash(showGreeting);
     bindBackgroundMusic();
     bindScrollHide();
 

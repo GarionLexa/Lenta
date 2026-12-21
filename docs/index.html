@@ -197,8 +197,190 @@ html.very-large-text .text-sm   { font-size: 18px !important; }
 }
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) { #cardsGrid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 </style>
+
+<!-- ===================== ЗАСТАВКА ПРИ ЗАПУСКЕ (зимняя) ===================== -->
+<style id="ny-splash-style">
+#ny-splash, #ny-splash *, #ny-splash *::before, #ny-splash *::after { box-sizing: border-box; }
+/* пока заставка на экране — прячем полосу прокрутки под ней */
+html:has(#ny-splash) { overflow: hidden; }
+#ny-splash {
+  position: fixed; inset: 0; z-index: 1000; overflow: hidden;
+  background: linear-gradient(180deg, #0e57a6 0%, #0a4588 34%, #062f63 62%, #001a3d 100%);
+  color: #fff; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; text-align: center;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer;
+  /* Сама исчезает по таймлайну (страховка, даже если JS не успел/не загрузился): 0.72×2.05с ≈ 1.48с показ, к 2.05с скрыта */
+  animation: nySplashOut 2.05s ease forwards;
+  will-change: opacity;
+}
+#ny-splash.ny-splash-skip { animation: none; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+#ny-splash::after { content: ''; position: absolute; inset: 0; z-index: 8; pointer-events: none; box-shadow: inset 0 0 130px rgba(0,8,24,.55); }
+#ny-splash .ny-splash-bg { position: absolute; inset: 0; z-index: 0; background:
+  radial-gradient(ellipse 58% 44% at 50% 43%, rgba(96,176,248,.55) 0%, rgba(96,176,248,.22) 45%, rgba(96,176,248,0) 72%),
+  radial-gradient(circle at 50% 45%, rgba(255,205,84,.3) 0%, rgba(255,205,84,0) 40%); }
+#ny-splash .ny-splash-rays { position: absolute; left: 50%; top: 45%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax; z-index: 1; pointer-events: none; opacity: .85;
+  background: repeating-conic-gradient(from 0deg, rgba(255,219,110,.1) 0deg 7deg, rgba(255,219,110,0) 7deg 18deg, rgba(150,210,255,.08) 18deg 24deg, rgba(150,210,255,0) 24deg 36deg);
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.55) 24%, transparent 55%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.55) 24%, transparent 55%);
+  animation: nySplashRays 46s linear infinite; }
+@keyframes nySplashRays { to { transform: rotate(360deg); } }
+#ny-splash .ny-splash-bokeh { position: absolute; inset: 0; z-index: 2; pointer-events: none; background:
+  radial-gradient(circle at 12% 22%, rgba(190,228,255,.22) 0, rgba(190,228,255,.08) 4.2vmin, transparent 8vmin),
+  radial-gradient(circle at 86% 17%, rgba(255,222,120,.24) 0, rgba(255,222,120,.08) 5vmin, transparent 9.5vmin),
+  radial-gradient(circle at 8% 62%, rgba(255,222,120,.18) 0, rgba(255,222,120,.06) 3.4vmin, transparent 6.6vmin),
+  radial-gradient(circle at 92% 58%, rgba(190,228,255,.2) 0, rgba(190,228,255,.07) 4.6vmin, transparent 8.6vmin),
+  radial-gradient(circle at 74% 78%, rgba(190,228,255,.16) 0, rgba(190,228,255,.05) 3vmin, transparent 6vmin),
+  radial-gradient(circle at 22% 82%, rgba(255,222,120,.16) 0, rgba(255,222,120,.05) 3.6vmin, transparent 7vmin); }
+/* --- Снегопад --- */
+#ny-splash .ny-splash-flakes { position: absolute; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+#ny-splash .ny-splash-flakes i { position: absolute; top: -30px; left: var(--x, 50%); width: var(--sz, 5px); height: var(--sz, 5px); border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff 0%, rgba(232,245,255,.92) 52%, rgba(214,236,255,.55) 100%);
+  box-shadow: 0 0 6px rgba(220,240,255,.75); opacity: var(--op, .85);
+  animation: nySplashFall var(--dur, 8s) linear var(--del, 0s) infinite; will-change: transform; }
+#ny-splash .ny-splash-flakes i.ny-flake-star { border-radius: 0; box-shadow: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='none' stroke='%23eef8ff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 3v34M5.3 11.5l29.4 17M5.3 28.5l29.4-17'/%3E%3Cpath d='M20 3l-3.6 3.6M20 3l3.6 3.6M20 37l-3.6-3.6M20 37l3.6-3.6M5.3 11.5l.5 4.4M5.3 11.5l4.3-1.1M34.7 28.5l-.5-4.4M34.7 28.5l-4.3 1.1M5.3 28.5l4.3 1.1M5.3 28.5l.5-4.4M34.7 11.5l-4.3-1.1M34.7 11.5l-.5 4.4'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='2.4' fill='%23eef8ff'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 5px rgba(214,238,255,.85));
+  animation: nySplashFall var(--dur, 10s) linear var(--del, 0s) infinite, nySplashSpin 9s linear infinite; }
+@keyframes nySplashFall { 0% { transform: translate3d(0, -30px, 0); } 100% { transform: translate3d(var(--drift, 20px), calc(100vh + 50px), 0); } }
+@keyframes nySplashSpin { to { rotate: 360deg; } }
+/* --- Гирлянда --- */
+#ny-splash .ny-splash-garland { position: absolute; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 108px; z-index: 6;
+  display: flex; justify-content: space-between; align-items: flex-start; padding: 0 clamp(10px, 2.4vw, 36px);
+  pointer-events: none; transform-origin: 50% 0; animation: nySplashSway 5.6s ease-in-out infinite alternate; }
+#ny-splash .ny-splash-garland svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+#ny-splash .ny-splash-bulb { position: relative; flex: 0 0 auto; width: clamp(12px, 2.15vmin, 18px); height: clamp(18px, 3.25vmin, 27px);
+  margin-top: calc(12px + var(--s, 0) * 62px);
+  border-radius: 46% 46% 50% 50% / 38% 38% 62% 62%;
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, var(--c, #ffd43b) 40%, var(--c, #ffd43b) 100%);
+  box-shadow: 0 0 10px 2px var(--g, rgba(255,212,59,.9)), 0 0 28px 8px var(--g2, rgba(255,170,40,.35));
+  animation: nySplashTwinkle 1.9s ease-in-out var(--dl, 0s) infinite; }
+#ny-splash .ny-splash-bulb::before { content: ''; position: absolute; left: 50%; top: -5px; width: 58%; height: 7px; transform: translateX(-50%);
+  background: #16324f; border-radius: 2px 2px 1px 1px; box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
+@keyframes nySplashTwinkle { 0%, 100% { opacity: 1; filter: brightness(1.12); transform: scale(1); } 50% { opacity: .5; filter: brightness(.85); transform: scale(.88); } }
+@keyframes nySplashSway { from { transform: rotate(-.9deg); } to { transform: rotate(.9deg); } }
+/* --- Сугробы --- */
+#ny-splash .ny-splash-hills { position: absolute; left: 0; right: 0; bottom: 0; height: 34vh; min-height: 150px; max-height: 320px; z-index: 3; pointer-events: none; }
+#ny-splash .ny-splash-hill { position: absolute; border-radius: 50% 50% 0 0; will-change: transform; }
+#ny-splash .ny-splash-hill.h1 { left: -28%; bottom: -22%; width: 92%; height: 108%; transform: rotate(5deg);
+  background: linear-gradient(180deg, #d6e8fb 0%, #a9cbee 46%, #7fa9d8 100%); box-shadow: 0 -10px 28px rgba(2,16,40,.35); }
+#ny-splash .ny-splash-hill.h2 { right: -30%; bottom: -26%; width: 104%; height: 126%; transform: rotate(-4deg);
+  background: linear-gradient(180deg, #ffffff 0%, #e4f0fc 42%, #b9d5ef 100%); box-shadow: 0 -12px 30px rgba(2,16,40,.28); }
+#ny-splash .ny-splash-hill.h3 { left: 10%; bottom: -44%; width: 60%; height: 84%; transform: rotate(1deg);
+  background: linear-gradient(180deg, #fdfeff 0%, #dcebfa 55%, #b7d3ee 100%); box-shadow: 0 -8px 22px rgba(2,16,40,.12); }
+/* --- Центр: иконка-обложка, название, прогресс --- */
+#ny-splash .ny-splash-center { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 16px calc(15vh + env(safe-area-inset-bottom, 0px)); pointer-events: none; }
+#ny-splash .ny-splash-icon-wrap { position: relative; display: flex; align-items: center; justify-content: center; animation: nySplashPop .75s cubic-bezier(.16,1,.3,1) both; }
+#ny-splash .ny-splash-halo { position: absolute; left: 50%; top: 50%; width: 250%; aspect-ratio: 1 / 1; margin: -125% 0 0 -125%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,216,96,.62) 0%, rgba(255,196,56,.28) 36%, rgba(255,196,56,0) 68%);
+  animation: nySplashHalo 2.8s ease-in-out infinite; }
+#ny-splash .ny-splash-icon { position: relative; z-index: 1; width: clamp(120px, min(36vmin, 26vh), 196px); aspect-ratio: 1 / 1; border-radius: 27%; overflow: hidden;
+  border: 3px solid rgba(255,255,255,.9); background: #0b3f7a;
+  box-shadow: 0 0 0 4px rgba(253,203,5,.72), 0 22px 46px -14px rgba(0,8,25,.85), 0 0 48px rgba(255,210,80,.5);
+  animation: nySplashFloat 3.8s ease-in-out .85s infinite; }
+#ny-splash .ny-splash-icon img { display: block; width: 100%; height: 100%; object-fit: cover; border: 0; margin: 0; padding: 0; max-width: none; }
+#ny-splash .ny-splash-title { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 1.4vmin, 12px); margin-top: clamp(18px, 3.6vmin, 28px);
+  animation: nySplashUp .6s cubic-bezier(.16,1,.3,1) .32s both; }
+#ny-splash .ny-splash-lenta { font-family: 'Manrope', 'Inter', sans-serif; font-weight: 800; font-size: clamp(28px, min(7.2vw, 5.4vmin), 48px); line-height: 1; letter-spacing: .05em; color: #fff; text-shadow: 0 4px 18px rgba(0,10,30,.55); }
+#ny-splash .ny-splash-pill { font-family: 'Manrope', 'Inter', sans-serif; font-weight: 900; font-size: clamp(11px, min(2.7vw, 2.05vmin), 17px); line-height: 1; letter-spacing: .05em; text-transform: uppercase; color: #002B5E;
+  background: linear-gradient(180deg, #ffe066 0%, #FDCB05 100%); padding: .5em .72em .44em; border-radius: .5em; box-shadow: 0 5px 16px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.55); }
+#ny-splash .ny-splash-sub { margin-top: clamp(8px, 1.6vmin, 12px); font-size: clamp(12px, min(3.4vw, 2.3vmin), 18px); font-weight: 500; line-height: 1.2; letter-spacing: .045em; color: rgba(226,240,255,.84); text-shadow: 0 2px 10px rgba(0,10,30,.5);
+  animation: nySplashUp .6s cubic-bezier(.16,1,.3,1) .46s both; }
+#ny-splash .ny-splash-bar { margin-top: clamp(14px, 3vmin, 24px); width: clamp(110px, 17vmin, 150px); height: 4px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; box-shadow: inset 0 1px 2px rgba(0,10,30,.4);
+  animation: nySplashFade .4s ease .55s both; }
+#ny-splash .ny-splash-bar span { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, #FDCB05 0%, #ffe88a 55%, #ffffff 100%); transform-origin: 0 50%;
+  animation: nySplashBar 1.45s cubic-bezier(.25,.6,.25,1) .55s both; }
+@keyframes nySplashOut { 0% { opacity: 1; visibility: visible; } 72% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes nySplashPop { 0% { opacity: 0; transform: scale(.72) translateY(16px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes nySplashFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes nySplashHalo { 0%, 100% { transform: scale(.94); opacity: .78; } 50% { transform: scale(1.08); opacity: 1; } }
+@keyframes nySplashUp { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
+@keyframes nySplashFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nySplashBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-height: 520px) {
+  #ny-splash .ny-splash-garland { height: 84px; }
+  #ny-splash .ny-splash-bulb { margin-top: calc(10px + var(--s, 0) * 51px); }
+  #ny-splash .ny-splash-hills { height: 18vh; min-height: 70px; max-height: 120px; }
+  #ny-splash .ny-splash-hill.h3 { display: none; }
+  #ny-splash .ny-splash-center { padding-top: calc(48px + env(safe-area-inset-top, 0px)); padding-bottom: calc(16vh + env(safe-area-inset-bottom, 0px)); }
+  #ny-splash .ny-splash-icon { width: 104px; }
+  #ny-splash .ny-splash-title { margin-top: 10px; }
+  #ny-splash .ny-splash-sub { margin-top: 5px; }
+  #ny-splash .ny-splash-bar { margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #ny-splash { animation: nySplashReduced 1.5s linear forwards; }
+  #ny-splash .ny-splash-rays, #ny-splash .ny-splash-garland, #ny-splash .ny-splash-bulb, #ny-splash .ny-splash-flakes i,
+  #ny-splash .ny-splash-icon-wrap, #ny-splash .ny-splash-icon, #ny-splash .ny-splash-halo, #ny-splash .ny-splash-title,
+  #ny-splash .ny-splash-sub, #ny-splash .ny-splash-bar, #ny-splash .ny-splash-bar span { animation: none !important; opacity: 1 !important; transform: none !important; }
+  #ny-splash .ny-splash-flakes { display: none; }
+  #ny-splash .ny-splash-bulb { filter: none; }
+}
+@keyframes nySplashReduced { 0%, 74% { opacity: 1; visibility: visible; } 100% { opacity: 0; visibility: hidden; } }
+</style>
 </head>
 <body class="relative flex flex-col min-h-screen antialiased">
+
+<!-- ===================== ЗАСТАВКА ПРИ ЗАПУСКЕ (исчезает сама; тап — пропустить) ===================== -->
+<div id="ny-splash" role="presentation" aria-hidden="true">
+  <div class="ny-splash-bg"></div>
+  <div class="ny-splash-rays"></div>
+  <div class="ny-splash-bokeh"></div>
+  <div class="ny-splash-hills"><div class="ny-splash-hill h1"></div><div class="ny-splash-hill h2"></div><div class="ny-splash-hill h3"></div></div>
+  <div class="ny-splash-garland" aria-hidden="true">
+    <svg viewBox="0 0 1200 108" preserveAspectRatio="none" focusable="false"><path d="M0,19 Q600,152 1200,19" fill="none" stroke="rgba(3,16,40,.5)" stroke-width="6"/><path d="M0,17 Q600,148 1200,17" fill="none" stroke="rgba(224,242,255,.62)" stroke-width="2"/></svg>
+    <span class="ny-splash-bulb" style="--s:0.0000;--c:#ff5b5b;--g:rgba(255,91,91,.88);--g2:rgba(255,80,80,.35);--dl:0.00s"></span>
+    <span class="ny-splash-bulb" style="--s:0.2653;--c:#ffd43b;--g:rgba(255,212,59,.9);--g2:rgba(255,170,40,.35);--dl:-0.21s"></span>
+    <span class="ny-splash-bulb" style="--s:0.4898;--c:#4dabf7;--g:rgba(77,171,247,.9);--g2:rgba(60,150,255,.35);--dl:-0.42s"></span>
+    <span class="ny-splash-bulb" style="--s:0.6735;--c:#51cf66;--g:rgba(81,207,102,.9);--g2:rgba(60,200,90,.35);--dl:-0.63s"></span>
+    <span class="ny-splash-bulb" style="--s:0.8163;--c:#ff5b5b;--g:rgba(255,91,91,.88);--g2:rgba(255,80,80,.35);--dl:-0.84s"></span>
+    <span class="ny-splash-bulb" style="--s:0.9184;--c:#ffd43b;--g:rgba(255,212,59,.9);--g2:rgba(255,170,40,.35);--dl:-1.05s"></span>
+    <span class="ny-splash-bulb" style="--s:0.9796;--c:#4dabf7;--g:rgba(77,171,247,.9);--g2:rgba(60,150,255,.35);--dl:-1.26s"></span>
+    <span class="ny-splash-bulb" style="--s:1.0000;--c:#51cf66;--g:rgba(81,207,102,.9);--g2:rgba(60,200,90,.35);--dl:-1.47s"></span>
+    <span class="ny-splash-bulb" style="--s:0.9796;--c:#ff5b5b;--g:rgba(255,91,91,.88);--g2:rgba(255,80,80,.35);--dl:-1.68s"></span>
+    <span class="ny-splash-bulb" style="--s:0.9184;--c:#ffd43b;--g:rgba(255,212,59,.9);--g2:rgba(255,170,40,.35);--dl:-1.89s"></span>
+    <span class="ny-splash-bulb" style="--s:0.8163;--c:#4dabf7;--g:rgba(77,171,247,.9);--g2:rgba(60,150,255,.35);--dl:-2.10s"></span>
+    <span class="ny-splash-bulb" style="--s:0.6735;--c:#51cf66;--g:rgba(81,207,102,.9);--g2:rgba(60,200,90,.35);--dl:-2.31s"></span>
+    <span class="ny-splash-bulb" style="--s:0.4898;--c:#ff5b5b;--g:rgba(255,91,91,.88);--g2:rgba(255,80,80,.35);--dl:-2.52s"></span>
+    <span class="ny-splash-bulb" style="--s:0.2653;--c:#ffd43b;--g:rgba(255,212,59,.9);--g2:rgba(255,170,40,.35);--dl:-2.73s"></span>
+    <span class="ny-splash-bulb" style="--s:0.0000;--c:#4dabf7;--g:rgba(77,171,247,.9);--g2:rgba(60,150,255,.35);--dl:-2.94s"></span>
+  </div>
+  <div class="ny-splash-center">
+    <div class="ny-splash-icon-wrap">
+      <span class="ny-splash-halo"></span>
+      <div class="ny-splash-icon"><img src="icon.png" alt=""></div>
+    </div>
+    <div class="ny-splash-title"><span class="ny-splash-lenta">ЛЕНТА</span><span class="ny-splash-pill">Логистика</span></div>
+    <div class="ny-splash-sub">Мониторинг доставок</div>
+    <div class="ny-splash-bar"><span></span></div>
+  </div>
+  <div class="ny-splash-flakes" aria-hidden="true">
+    <i style="--x:6.8%;--sz:7px;--dur:9.2s;--del:-5.1s;--drift:-11px;--op:0.94"></i>
+    <i style="--x:12.3%;--sz:4px;--dur:9.3s;--del:-5.8s;--drift:-18px;--op:0.88"></i>
+    <i style="--x:19.4%;--sz:8px;--dur:9.0s;--del:-6.2s;--drift:-27px;--op:0.92"></i>
+    <i style="--x:28.2%;--sz:5px;--dur:8.4s;--del:-1.6s;--drift:-19px;--op:0.71"></i>
+    <i style="--x:33.8%;--sz:4px;--dur:8.5s;--del:-1.1s;--drift:-30px;--op:0.91"></i>
+    <i style="--x:44.2%;--sz:6px;--dur:9.8s;--del:-4.7s;--drift:18px;--op:0.76"></i>
+    <i style="--x:50.9%;--sz:7px;--dur:9.3s;--del:-3.3s;--drift:-33px;--op:0.86"></i>
+    <i style="--x:60.9%;--sz:7px;--dur:7.4s;--del:-0.3s;--drift:13px;--op:0.75"></i>
+    <i style="--x:68.5%;--sz:4px;--dur:7.6s;--del:-4.6s;--drift:-4px;--op:0.87"></i>
+    <i style="--x:74.6%;--sz:8px;--dur:8.1s;--del:-1.0s;--drift:27px;--op:0.77"></i>
+    <i style="--x:79.6%;--sz:5px;--dur:7.2s;--del:-6.5s;--drift:-8px;--op:0.89"></i>
+    <i style="--x:88.7%;--sz:4px;--dur:8.3s;--del:-2.3s;--drift:7px;--op:0.87"></i>
+    <i style="--x:96.1%;--sz:7px;--dur:5.7s;--del:-1.5s;--drift:-28px;--op:0.83"></i>
+    <i style="--x:5.2%;--sz:4px;--dur:9.9s;--del:-4.4s;--drift:38px;--op:0.68"></i>
+    <i style="--x:14.6%;--sz:6px;--dur:6.5s;--del:-6.2s;--drift:28px;--op:0.70"></i>
+    <i style="--x:33.7%;--sz:8px;--dur:9.7s;--del:-7.2s;--drift:7px;--op:0.58"></i>
+    <i style="--x:49.9%;--sz:9px;--dur:9.3s;--del:-8.3s;--drift:-21px;--op:0.63"></i>
+    <i style="--x:63.6%;--sz:8px;--dur:9.6s;--del:-1.4s;--drift:3px;--op:0.94"></i>
+    <i style="--x:81.0%;--sz:8px;--dur:8.8s;--del:-5.5s;--drift:-36px;--op:0.88"></i>
+    <i style="--x:96.4%;--sz:5px;--dur:9.0s;--del:-2.3s;--drift:-3px;--op:0.66"></i>
+    <i class="ny-flake-star" style="--x:12%;--sz:22px;--dur:11.5s;--del:-3.2s;--drift:22px;--op:.9"></i>
+    <i class="ny-flake-star" style="--x:38%;--sz:17px;--dur:13s;--del:-8.1s;--drift:-18px;--op:.9"></i>
+    <i class="ny-flake-star" style="--x:66%;--sz:24px;--dur:10.5s;--del:-5.4s;--drift:16px;--op:.9"></i>
+    <i class="ny-flake-star" style="--x:87%;--sz:19px;--dur:12.5s;--del:-1.6s;--drift:-24px;--op:.9"></i>
+  </div>
+</div>
+
 <audio id="bgMusic" src="music.mp3" loop preload="auto"></audio>
 
 <!-- Офлайн-баннер -->
