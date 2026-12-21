@@ -196,6 +196,23 @@ html.very-large-text .text-sm   { font-size: 18px !important; }
   main { padding-top: 1rem; padding-bottom: 1rem; }
 }
 @media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) { #cardsGrid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+/* ===== ГЕОУВЕДОМЛЕНИЯ (200 м до гипермаркета) ===== */
+#geoNotifyBtn { position: relative; }
+#geoNotifyBtn.geo-on { background: linear-gradient(135deg, #10b981, #059669); color: #fff; border-color: transparent; box-shadow: 0 6px 16px -4px rgba(16,185,129,0.55); }
+#geoNotifyBtn.geo-on::after { content: ''; position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: #34d399; border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(16,185,129,0.35); }
+.dark #geoNotifyBtn.geo-on::after { border-color: #18181b; }
+#geoNotifyBtn.geo-warn { color: #f59e0b; }
+.geo-status-on { background: rgba(16,185,129,0.12); border-color: rgba(16,185,129,0.35); }
+.dark .geo-status-on { background: rgba(16,185,129,0.14); border-color: rgba(16,185,129,0.3); }
+.geo-status-off { background: rgba(148,163,184,0.14); border-color: rgba(148,163,184,0.3); }
+.dark .geo-status-off { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.08); }
+.geo-title-on { color: #059669; } .dark .geo-title-on { color: #34d399; }
+.geo-title-off { color: #475569; } .dark .geo-title-off { color: #cbd5e1; }
+.geo-btn-on { background: linear-gradient(135deg, #ef4444, #dc2626) !important; box-shadow: 0 8px 20px -6px rgba(239,68,68,0.5) !important; }
+.geo-btn-off { background: linear-gradient(135deg, #10b981, #059669) !important; box-shadow: 0 8px 20px -6px rgba(16,185,129,0.5) !important; }
+#geoAlert { animation: slideDownBanner 0.4s cubic-bezier(0.16,1,0.3,1); }
+#geoCta { animation: slideUpFade 0.4s cubic-bezier(0.16,1,0.3,1); }
 </style>
 
 <!-- ===================== ЗАСТАВКА ПРИ ЗАПУСКЕ (зимняя) ===================== -->
@@ -478,6 +495,22 @@ html:has(#ny-splash) { overflow: hidden; }
   </div>
 </div>
 
+<!-- Уведомления у гипермаркетов -->
+<div id="geoModal" class="fixed inset-0 z-[110] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-end justify-center sm:items-center p-0 sm:p-4" onclick="if(event.target===this) closeGeoModal();">
+  <div class="rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 w-full max-w-sm relative animate-slide-up sm:animate-reveal glass-panel shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto hide-scrollbar">
+    <button onclick="closeGeoModal();" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2.5 rounded-full tactile-btn" aria-label="Закрыть"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    <h3 class="text-[15px] sm:text-[17px] font-display font-extrabold text-indigo-600 dark:text-indigo-400 mb-4 pr-10 mt-1 leading-snug">🔔 Уведомления у гипермаркетов и РЦ <span id="geoCountLabel" class="inline-block align-middle text-[10px] font-bold text-indigo-500 dark:text-indigo-300 bg-indigo-500/10 dark:bg-indigo-400/10 px-2 py-0.5 rounded-full tracking-normal whitespace-nowrap"></span></h3>
+    <div id="geoStatusCard" class="geo-status-off rounded-2xl border p-4 mb-4 transition-colors">
+      <div id="geoStatusTitle" class="geo-title-off text-sm font-extrabold mb-1">🔕 Уведомления выключены</div>
+      <p id="geoStatusText" class="text-xs text-gray-600 dark:text-gray-300 leading-relaxed font-medium">Пришлём уведомление, когда вы окажетесь в 200 м от гипермаркета ЛЕНТА, О'КЕЙ или РЦ Монетка. В уведомлении можно отметить визит — он попадёт в календарь.</p>
+    </div>
+    <button id="geoEnableBtn" onclick="toggleGeoNotifications()" class="w-full py-3 rounded-2xl text-white text-sm font-extrabold tactile-btn shadow-lg transition-all mb-2.5 geo-btn-off">Включить уведомления</button>
+    <button id="geoTestBtn" onclick="testGeoNotification()" class="hidden w-full py-2.5 rounded-2xl bg-white/60 dark:bg-white/5 hover:bg-white/90 dark:hover:bg-white/10 text-indigo-600 dark:text-indigo-300 border border-white/30 dark:border-white/10 text-xs font-bold tactile-btn transition-colors mb-2.5">🔔 Проверить уведомление</button>
+    <button id="geoSettingsBtn" onclick="openGeoNativeSettings()" class="hidden w-full py-2.5 rounded-2xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-bold tactile-btn transition-colors mb-2.5">⚙️ Открыть настройки приложения</button>
+    <p id="geoModeHint" class="text-[10px] text-gray-400 dark:text-gray-500 leading-snug text-center font-medium"></p>
+  </div>
+</div>
+
 <!-- Выбор магазина -->
 <div id="storePickerModal" class="fixed inset-0 z-[110] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-end justify-center sm:items-center p-0 sm:p-4">
   <div class="rounded-t-[32px] sm:rounded-[32px] w-full max-w-md relative animate-slide-up sm:animate-reveal glass-panel shadow-2xl flex flex-col h-[80vh] sm:h-auto sm:max-h-[90vh]">
@@ -596,13 +629,28 @@ html:has(#ny-splash) { overflow: hidden; }
   <button onclick="applyUpdate()" class="bg-white text-indigo-600 px-4 py-1.5 rounded-xl text-xs font-bold tactile-btn shadow-sm hover:bg-gray-50">Обновить</button>
 </div>
 
+<!-- Всплывающее уведомление о гипермаркете/РЦ рядом (с отметкой визита) -->
+<div id="geoAlert" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[290] w-[min(92vw,420px)]">
+  <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-4 py-3.5 rounded-2xl shadow-2xl shadow-indigo-500/40 border border-white/10 backdrop-blur-md">
+    <div class="flex items-start gap-3">
+      <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-lg shrink-0">🚚</div>
+      <div class="flex-1 min-w-0">
+        <div id="geoAlertTitle" class="text-[13px] font-extrabold leading-tight"></div>
+        <div id="geoAlertText" class="text-[11px] text-white/85 leading-snug mt-0.5"></div>
+      </div>
+      <button onclick="hideGeoAlert();" class="shrink-0 w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center tactile-btn" aria-label="Закрыть"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+    <button id="geoAlertVisitBtn" onclick="markGeoAlertVisit();" class="hidden mt-2.5 w-full bg-white hover:bg-indigo-50 text-indigo-700 rounded-xl py-2 px-3 text-xs font-extrabold tactile-btn shadow-sm transition-colors text-center">✅ Отметить визит в календаре</button>
+  </div>
+</div>
+
 <!-- ===================== ШАПКА ===================== -->
 <header class="glass-header glass-panel border-t-0 border-l-0 border-r-0">
-<div class="max-w-[1600px] mx-auto px-4 sm:px-6 relative z-10 pb-4 pt-2 flex flex-col xl:flex-row xl:items-center gap-4 xl:gap-6">
+<div class="max-w-[1600px] mx-auto px-3 sm:px-6 relative z-10 pb-4 pt-2 flex flex-col xl:flex-row xl:items-center gap-4 xl:gap-6">
   
-  <div class="flex items-center justify-between w-full xl:w-auto xl:contents">
-      <div class="flex items-center gap-3 shrink-0">
-        <div onclick="handleLogoTap()" class="w-11 h-11 md:w-12 md:h-12 rounded-full bg-lentaDark shadow-lg flex items-center justify-center shrink-0 border border-white/50 overflow-hidden relative cursor-pointer tactile-btn z-50 group" title="1 тап: плей/пауза. 2 тапа: сброс">
+  <div class="flex flex-wrap items-center justify-between w-full gap-y-2 xl:w-auto xl:contents">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div onclick="handleLogoTap()" class="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-lentaDark shadow-lg flex items-center justify-center shrink-0 border border-white/50 overflow-hidden relative cursor-pointer tactile-btn z-50 group" title="1 тап: плей/пауза. 2 тапа: сброс">
           <img id="logoImage" src="icon.png" alt="" loading="lazy" class="w-full h-full object-cover transition-transform group-hover:scale-105" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'50\' fill=\'%23FDCB05\'/%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'20\' fill=\'%23004182\'/%3E%3C/svg%3E'">
         </div>
         <div class="min-w-0 flex-1">
@@ -611,10 +659,11 @@ html:has(#ny-splash) { overflow: hidden; }
         </div>
       </div>
       
-      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0 xl:order-last">
+      <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 xl:order-last ml-auto">
         <button id="installPwaBtn" onclick="installPwa()" class="hidden bg-emerald-500 text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg flex items-center justify-center tactile-btn shrink-0 hover:bg-emerald-600" title="Установить"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button>
-        <button id="textSizeBtn" onclick="toggleTextSize()" class="bg-white/50 dark:bg-white/5 text-sky-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 font-black text-sm hover:bg-white/80 transition-colors" title="Размер текста">A</button>
+        <button id="textSizeBtn" onclick="toggleTextSize()" class="bg-white/50 dark:bg-white/5 text-sky-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 font-black text-xs sm:text-sm hover:bg-white/80 transition-colors" title="Размер текста">A</button>
         <button id="calendarBtn" onclick="openCalendarModal()" class="bg-white/50 dark:bg-white/5 text-purple-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 hover:bg-white/80 transition-colors" title="Календарь"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></button>
+        <button id="geoNotifyBtn" onclick="openGeoModal()" class="bg-white/50 dark:bg-white/5 text-indigo-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 hover:bg-white/80 transition-colors" title="Уведомления у гипермаркетов" aria-label="Уведомления у гипермаркетов"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></button>
         <button id="themeToggleBtn" onclick="toggleTheme()" class="bg-white/50 dark:bg-white/5 text-gray-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 hover:bg-white/80 transition-colors" title="Тема"><svg id="themeIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg></button>
       </div>
   </div>
@@ -694,7 +743,7 @@ html:has(#ny-splash) { overflow: hidden; }
 
 <div class="max-w-[1600px] mx-auto px-4 sm:px-6 relative z-10 pb-4">
   <div class="flex items-center gap-2 w-full mb-4 mt-2">
-    <div class="relative flex-1 group">
+    <div class="relative flex-1 min-w-0 group">
       <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
       <input type="text" id="searchInput" placeholder="Поиск по ТК, адресу, городу..." class="bg-white/60 dark:bg-black/40 focus:bg-white dark:focus:bg-black/60 border border-white/40 dark:border-white/5 focus:border-lentaBlue/50 text-gray-800 dark:text-white placeholder-gray-500 text-sm rounded-2xl block w-full pl-11 pr-10 py-3 outline-none shadow-sm transition-all focus:ring-4 focus:ring-blue-500/10">
       <button id="clearSearchBtn" onclick="clearSearch();" class="hidden absolute right-2 top-2 text-gray-400 bg-white dark:bg-zinc-800 p-1.5 rounded-full shadow-sm tactile-btn hover:text-gray-600 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
@@ -730,6 +779,18 @@ html:has(#ny-splash) { overflow: hidden; }
 
 <!-- ===================== ОСНОВНОЙ КОНТЕНТ ===================== -->
 <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 relative z-10 flex-1">
+  <!-- Баннер: включить уведомления у гипермаркетов -->
+  <div id="geoCta" class="hidden mb-5">
+    <div class="flex items-center gap-3 p-3.5 rounded-2xl glass-panel border border-indigo-500/20 shadow-sm">
+      <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center text-lg shrink-0 shadow-md">🔔</div>
+      <div class="flex-1 min-w-0">
+        <div class="text-[13px] font-extrabold text-gray-800 dark:text-white leading-tight">Уведомления у гипермаркетов</div>
+        <div class="text-[11px] text-gray-500 dark:text-gray-400 leading-snug mt-0.5">Сообщим за 200 м до ЛЕНТЫ, О'КЕЙ и РЦ Монетка — визит можно отметить в календаре</div>
+      </div>
+      <button onclick="enableGeoFromCta(event)" class="shrink-0 px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-[11px] font-bold tactile-btn shadow-md transition-colors">Включить</button>
+      <button onclick="dismissGeoCta(event)" class="shrink-0 w-7 h-7 rounded-full bg-white/60 dark:bg-white/10 text-gray-400 hover:text-gray-600 dark:hover:text-white flex items-center justify-center tactile-btn" title="Скрыть" aria-label="Скрыть"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
+    </div>
+  </div>
   <!-- Скелетоны первичной загрузки -->
   <div id="skeletonGrid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-5 mb-8">
     <div class="volume-card p-4 animate-pulse"><div class="h-4 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-2"></div><div class="h-3 bg-gray-200 dark:bg-gray-700 rounded w-1/2 mb-4"></div><div class="h-20 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div><div class="h-10 bg-gray-200 dark:bg-gray-700 rounded"></div></div>
@@ -825,8 +886,9 @@ function renderCalendar() {
     else classes += "bg-white/50 dark:bg-black/20 text-gray-600 dark:text-gray-400 border-transparent hover:bg-white/80 ";
     let shiftIndicator = '';
     if (hasShift) {
+      const hasVisited = myShifts[dateStr].some(s => s.visited);
       const hasTask = myShifts[dateStr].some(s => s.brand === 'ЗАДАЧА' || s.brand === 'СЕРВИС');
-      shiftIndicator = hasTask ? `<span class="absolute bottom-0.5 text-[8px] sm:text-[10px] leading-none">🛠️</span>` : `<span class="absolute bottom-0.5 text-[8px] sm:text-[10px] leading-none">🚛</span>`;
+      shiftIndicator = hasVisited ? `<span class="absolute bottom-0.5 text-[8px] sm:text-[10px] leading-none">✅</span>` : hasTask ? `<span class="absolute bottom-0.5 text-[8px] sm:text-[10px] leading-none">🛠️</span>` : `<span class="absolute bottom-0.5 text-[8px] sm:text-[10px] leading-none">🚛</span>`;
     }
     grid.innerHTML += `<div onclick="selectDate('${dateStr}')" class="${classes}"><span class="${hasShift ? 'mb-1' : ''}">${day}</span>${shiftIndicator}</div>`;
   }
@@ -874,7 +936,7 @@ window.showDayShifts = function(dateStr) {
         <div class="shift-content bg-white/80 dark:bg-black/40 p-2.5 rounded-xl border border-white/50 dark:border-white/5 relative shadow-sm will-change-transform">
           <button onclick="deleteShift('${dateStr}', ${index})" class="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-gray-100/50 dark:bg-white/5 hover:bg-red-100 hover:text-red-500 text-gray-400 rounded-full tactile-btn z-10"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
           <div class="flex items-center gap-1.5 mb-1 pr-6"><span class="px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-black uppercase ${badgeClass}">${shift.brand}</span><span class="text-[11px] sm:text-xs font-bold text-gray-800 dark:text-gray-200">${name}</span><span class="text-[9px] sm:text-[10px] text-gray-400 ml-auto mr-1">${shift.time}</span></div>
-          <div class="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 leading-tight pr-6">${shift.brand === 'ЗАДАЧА' ? '📍 ' + shift.city : shift.city + ', ' + shift.address}</div>
+          <div class="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 leading-tight pr-6 flex items-center gap-1.5"><span class="flex-1 min-w-0">${shift.brand === 'ЗАДАЧА' ? '📍 ' + shift.city : shift.city + ', ' + shift.address}</span>${shift.visited ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[8px] sm:text-[9px] font-black uppercase tracking-wide">✅ посещён</span>` : ''}</div>
         </div>
       </div>`;
   });
@@ -1276,7 +1338,7 @@ window.shareRoute = function(tk, brandName, address, routeUrl, e) {
 
 // ========== СКРОЛЛ И БЛИЖАЙШИЕ ==========
 let _lastCardsScrollY = window.scrollY; let _cardsScrollAt = 0; let _cardScrollAccum = 0;
-const _modalIds = ['navModal','contactsModal','monetkaModal','mechanicModal','calendarModal','storePickerModal','techPickerModal','customTaskModal','importConfirmModal','timePickerModal','addTechModal'];
+const _modalIds = ['navModal','contactsModal','monetkaModal','mechanicModal','calendarModal','geoModal','storePickerModal','techPickerModal','customTaskModal','importConfirmModal','timePickerModal','addTechModal'];
 function _isAnyModalOpen() { return _modalIds.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); }); }
 window.addEventListener('scroll', () => {
   if (_isAnyModalOpen()) return; const y = window.scrollY; const dy = Math.abs(y - _lastCardsScrollY); const now = performance.now(); const dt = now - (_cardsScrollAt || now); _lastCardsScrollY = y; if (dy < 2) return;
@@ -1753,10 +1815,11 @@ if (!navigator.onLine) { const b = document.getElementById('offlineBanner'); if 
   buildCitySlider(); updateSpeedLimit(); renderCards();
   setTimeout(() => citySlider.dispatchEvent(new Event('scroll')), 100);
   setTimeout(() => { if (!isPartyMusicPlaying()) playStory(); startStoryTimer(); }, 5000);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ['navModal','contactsModal','monetkaModal','mechanicModal','calendarModal','storePickerModal','techPickerModal','customTaskModal','importConfirmModal','timePickerModal','addTechModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ['navModal','contactsModal','monetkaModal','mechanicModal','calendarModal','geoModal','storePickerModal','techPickerModal','customTaskModal','importConfirmModal','timePickerModal','addTechModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); } });
 })();
 </script>
   <script src="newyear.js"></script>
+  <script src="geofence.js"></script>
 <script>
 (function () {
   const originalStartVoiceSearch = window.startVoiceSearch;

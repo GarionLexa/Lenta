@@ -2,10 +2,14 @@ package com.garionlexa.lenta;
 
 import android.Manifest;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -17,6 +21,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import java.util.ArrayList;
 
@@ -25,10 +30,14 @@ public class MainActivity extends BridgeActivity {
     private static final int REQ_AUDIO_PERM = 1001;
     private static final int REQ_SPEECH_ACTIVITY = 1002;
     private static final int REQ_GEO_PERM = 1003;
+    private static final int REQ_GEOFENCE_PERM = 1004;
     private boolean pendingStart = false;
 
     private String pendingGeoOrigin;
     private GeolocationPermissions.Callback pendingGeoCallback;
+
+    private SharedPreferences geoPrefs;
+    private String pendingGeoTargets = null;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -38,6 +47,13 @@ public class MainActivity extends BridgeActivity {
 
         // Мост для микрофона
         webView.addJavascriptInterface(new AndroidVoiceBridge(), "AndroidVoice");
+
+        // Мост для геоуведомлений у гипермаркетов
+        geoPrefs = getSharedPreferences(GeofenceService.PREFS, MODE_PRIVATE);
+        webView.addJavascriptInterface(new AndroidGeofenceBridge(), "AndroidGeofence");
+
+        // Если приложение открыли из уведомления (кнопка «Отметить визит» или нажатие на уведомление)
+        handleGeoIntent(getIntent());
 
         // Включаем геолокацию в WebView
         webView.getSettings().setGeolocationEnabled(true);
@@ -190,6 +206,47 @@ public class MainActivity extends BridgeActivity {
             pendingGeoOrigin = null;
             pendingGeoCallback = null;
         }
+
+        if (requestCode == REQ_GEOFENCE_PERM) {
+            boolean location = GeofenceService.hasLocationPermission(this);
+            boolean notifications = GeofenceService.hasNotificationPermission(this);
+            if (location && notifications && pendingGeoTargets != null) {
+                beginGeofenceService(pendingGeoTargets);
+            } else {
+                pendingGeoTargets = null;
+                if (!location || !notifications) {
+                    String err = !location ? "location_denied" : "notifications_denied";
+                    geoPrefs.edit()
+                            .putBoolean(GeofenceService.KEY_ENABLED, false)
+                            .putString(GeofenceService.KEY_ERROR, err)
+                            .apply();
+                }
+                sendGeofenceStatus();
+            }
+        }
+    }
+
+    @Override
+    public void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleGeoIntent(intent);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (geoPrefs != null) {
+            // После возврата из настроек/диалогов или из уведомления сообщаем вебу актуальный статус и события
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                sendGeofenceStatus();
+                sendGeofenceEventsToJs();
+            }, 500);
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                sendGeofenceStatus();
+                sendGeofenceEventsToJs();
+            }, 1800);
+        }
     }
 
     @Override
@@ -203,6 +260,197 @@ public class MainActivity extends BridgeActivity {
             } else {
                 sendErrorToJs("activity_cancelled");
             }
+        }
+    }
+
+    // ---------- Геоуведомления у гипермаркетов ----------
+    private class AndroidGeofenceBridge {
+        @JavascriptInterface
+        public void start(String targetsJson) {
+            runOnUiThread(() -> startGeofence(targetsJson));
+        }
+
+        @JavascriptInterface
+        public void stop() {
+            runOnUiThread(() -> stopGeofence());
+        }
+
+        @JavascriptInterface
+        public String getStatus() {
+            return buildGeofenceStatus();
+        }
+
+        @JavascriptInterface
+        public boolean notifyTest() {
+            return GeofenceService.showTestNotification(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void openSettings() {
+            runOnUiThread(() -> openAppSettings());
+        }
+
+        @JavascriptInterface
+        public String takePendingVisits() {
+            return GeofenceService.takePendingVisits(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String takePendingPrompt() {
+            return GeofenceService.takePendingPrompt(MainActivity.this);
+        }
+    }
+
+    private void handleGeoIntent(Intent intent) {
+        if (intent == null) return;
+        try {
+            String mode = intent.getStringExtra(GeofenceService.EXTRA_GEO_MODE);
+            String store = intent.getStringExtra(GeofenceService.EXTRA_GEO_STORE);
+            if (mode == null || store == null || store.isEmpty()) return;
+            intent.removeExtra(GeofenceService.EXTRA_GEO_MODE);
+            intent.removeExtra(GeofenceService.EXTRA_GEO_STORE);
+            GeofenceService.enqueueStoreEvent(this, mode, store);
+            new Handler(Looper.getMainLooper()).postDelayed(this::sendGeofenceEventsToJs, 300);
+        } catch (Exception ignored) {}
+    }
+
+    private void sendGeofenceEventsToJs() {
+        try {
+            evaluateJs("window.onNativeGeofenceEvent && window.onNativeGeofenceEvent()");
+        } catch (Exception ignored) {}
+    }
+
+    private boolean isValidGeoTargets(String json) {
+        if (json == null) return false;
+        try {
+            JSONArray arr = new JSONArray(json);
+            return arr.length() > 0;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private String[] getMissingGeofencePermissions() {
+        ArrayList<String> list = new ArrayList<>();
+        if (!GeofenceService.hasLocationPermission(this)) {
+            list.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            list.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        }
+        if (!GeofenceService.hasNotificationPermission(this)) {
+            list.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        return list.toArray(new String[0]);
+    }
+
+    private void startGeofence(String targetsJson) {
+        if (geoPrefs == null) geoPrefs = getSharedPreferences(GeofenceService.PREFS, MODE_PRIVATE);
+        if (!isValidGeoTargets(targetsJson)) {
+            geoPrefs.edit()
+                    .putBoolean(GeofenceService.KEY_ENABLED, false)
+                    .putString(GeofenceService.KEY_ERROR, "no_targets")
+                    .apply();
+            sendGeofenceStatus();
+            return;
+        }
+        String[] missing = getMissingGeofencePermissions();
+        if (missing.length > 0) {
+            pendingGeoTargets = targetsJson;
+            requestPermissions(missing, REQ_GEOFENCE_PERM);
+            return;
+        }
+        beginGeofenceService(targetsJson);
+    }
+
+    private void beginGeofenceService(String targetsJson) {
+        if (geoPrefs == null) geoPrefs = getSharedPreferences(GeofenceService.PREFS, MODE_PRIVATE);
+        geoPrefs.edit()
+                .putBoolean(GeofenceService.KEY_ENABLED, true)
+                .putString(GeofenceService.KEY_TARGETS, targetsJson)
+                .remove(GeofenceService.KEY_ERROR)
+                .apply();
+        pendingGeoTargets = null;
+        try {
+            GeofenceService.start(this);
+            sendGeofenceStatus();
+            new Handler(Looper.getMainLooper()).postDelayed(this::sendGeofenceStatus, 700);
+        } catch (Exception e) {
+            geoPrefs.edit()
+                    .putBoolean(GeofenceService.KEY_ENABLED, false)
+                    .putString(GeofenceService.KEY_ERROR, "start_failed")
+                    .apply();
+            sendGeofenceStatus();
+        }
+    }
+
+    private void stopGeofence() {
+        if (geoPrefs == null) geoPrefs = getSharedPreferences(GeofenceService.PREFS, MODE_PRIVATE);
+        pendingGeoTargets = null;
+        geoPrefs.edit()
+                .putBoolean(GeofenceService.KEY_ENABLED, false)
+                .remove(GeofenceService.KEY_ERROR)
+                .remove(GeofenceService.KEY_INSIDE)
+                .apply();
+        try {
+            GeofenceService.stop(this);
+        } catch (Exception ignored) {}
+        sendGeofenceStatus();
+    }
+
+    private String buildGeofenceStatus() {
+        if (geoPrefs == null) geoPrefs = getSharedPreferences(GeofenceService.PREFS, MODE_PRIVATE);
+        boolean location = GeofenceService.hasLocationPermission(this);
+        boolean notifications = GeofenceService.hasNotificationPermission(this);
+        boolean precise = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean enabled = geoPrefs.getBoolean(GeofenceService.KEY_ENABLED, false);
+        String error = geoPrefs.getString(GeofenceService.KEY_ERROR, null);
+        if (enabled && (!location || !notifications)) {
+            error = !location ? "location_denied" : "notifications_denied";
+            geoPrefs.edit()
+                    .putBoolean(GeofenceService.KEY_ENABLED, false)
+                    .putString(GeofenceService.KEY_ERROR, error)
+                    .apply();
+            enabled = false;
+            runOnUiThread(() -> {
+                try {
+                    GeofenceService.stop(MainActivity.this);
+                } catch (Exception ignored) {}
+            });
+        }
+        boolean running = GeofenceService.isRunning() && enabled;
+        try {
+            JSONObject o = new JSONObject();
+            o.put("enabled", enabled);
+            o.put("running", running);
+            o.put("location", location);
+            o.put("notifications", notifications);
+            o.put("precise", precise);
+            if (error != null) o.put("error", error);
+            else o.put("error", JSONObject.NULL);
+            return o.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    private void sendGeofenceStatus() {
+        String status = buildGeofenceStatus();
+        try {
+            evaluateJs("window.onNativeGeofenceStatus && window.onNativeGeofenceStatus(" + JSONObject.quote(status) + ")");
+        } catch (Exception ignored) {}
+    }
+
+    private void openAppSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.parse("package:" + getPackageName()));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+        } catch (Exception ignored) {
+            try {
+                Intent intent = new Intent(android.provider.Settings.ACTION_SETTINGS);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } catch (Exception ignored2) {}
         }
     }
 

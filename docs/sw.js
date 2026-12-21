@@ -1,10 +1,12 @@
-const CACHE_NAME = 'lenta-cache-v7';
+const CACHE_NAME = 'lenta-cache-v9';
 const ASSETS = [
   './',
   './index.html',
   './data.js',
   './data_services.js',
   './stories.js',
+  './newyear.js',
+  './geofence.js',
   './animations.css',
   './icon.png',
   './icon-192.png',
@@ -100,4 +102,29 @@ self.addEventListener('fetch', (e) => {
 
   // 4. Остальное — просто из сети
   e.respondWith(fetch(request).catch(() => caches.match(request)));
+});
+
+// Клик по уведомлению (в т.ч. геоуведомлению): фокусируем приложение или открываем его.
+// Для геоуведомления передаём магазин: обычный клик — предложить отметить визит,
+// действие «Отметить визит» — сразу добавить точку в календарь.
+self.addEventListener('notificationclick', (e) => {
+  const data = e.notification.data || {};
+  const store = data.store || null;
+  const isMark = e.action === 'mark-visit';
+  e.notification.close();
+  const targetUrl = new URL('./index.html', self.location.href);
+  if (store) targetUrl.searchParams.set(isMark ? 'geo_mark' : 'geo_prompt', JSON.stringify(store));
+  e.waitUntil((async () => {
+    const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of clientList) {
+      if ('focus' in client) {
+        try {
+          await client.focus();
+          if (store && client.postMessage) client.postMessage({ type: isMark ? 'geo-visit-mark' : 'geo-visit-prompt', store });
+          return;
+        } catch (err) {}
+      }
+    }
+    if (self.clients.openWindow) await self.clients.openWindow(targetUrl.href);
+  })());
 });
