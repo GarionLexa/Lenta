@@ -7,14 +7,18 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Версию можно передать из CI: -PappVersionCode=123 -PappVersionName=1.0.123
+def appVersionCode = project.hasProperty('appVersionCode') ? project.property('appVersionCode').toString().toInteger() : 1
+def appVersionName = project.hasProperty('appVersionName') ? project.property('appVersionName').toString() : '1.0'
+
 android {
     namespace = "com.garionlexa.lenta"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.garionlexa.lenta"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
