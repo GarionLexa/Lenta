@@ -450,29 +450,35 @@ html:has(#ny-splash) { overflow: hidden; }
 
 <!-- Календарь -->
 <div id="calendarModal" class="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5">
-  <div class="rounded-[32px] p-3 sm:p-7 w-full max-w-sm relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto hide-scrollbar">
+  <div class="rounded-[32px] p-2.5 sm:p-7 w-full max-w-sm relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto hide-scrollbar">
     <button onclick="closeCalendarModal();" class="absolute top-3 right-3 sm:top-5 sm:right-5 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2 sm:p-2.5 rounded-full tactile-btn z-10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-    <h3 class="text-base sm:text-lg font-display font-extrabold text-purple-600 dark:text-purple-400 mb-2 uppercase pr-8 mt-1 flex items-center gap-2 flex-wrap"><span>📅 Мои смены</span><div id="calendarAllTimeTotal" onclick="showAllTimeTotals()" role="button" class="ml-auto normal-case text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-1 rounded-lg whitespace-nowrap hidden cursor-pointer tactile-btn" title="Общая стоимость по всем рейсам и всем дням">💰 Всего ≈ 0 ₽</div></h3>
-    <div class="flex justify-between items-center mb-2 bg-white/50 dark:bg-black/20 p-1.5 rounded-2xl border border-white/20 dark:border-white/5 shadow-sm">
-      <button onclick="changeMonth(-1)" class="w-8 h-8 flex items-center justify-center bg-white dark:bg-zinc-800 rounded-full shadow-sm text-gray-600 dark:text-gray-300 tactile-btn hover:bg-gray-50 dark:hover:bg-zinc-700">◀</button>
+    <h3 class="text-base sm:text-lg font-display font-extrabold text-purple-600 dark:text-purple-400 mb-1.5 uppercase pr-8 mt-1 flex items-center gap-2 flex-wrap"><span>📅 Мои смены</span><div id="calendarAllTimeTotal" onclick="showAllTimeTotals()" role="button" class="ml-auto normal-case text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-1 rounded-lg whitespace-nowrap hidden cursor-pointer tactile-btn" title="Общая стоимость по всем рейсам и всем дням">💰 Всего ≈ 0 ₽</div></h3>
+    <div class="flex justify-between items-center mb-1.5 bg-white/50 dark:bg-black/20 p-1 rounded-2xl border border-white/20 dark:border-white/5 shadow-sm">
+      <button onclick="changeMonth(-1)" class="w-7 h-7 flex items-center justify-center bg-white dark:bg-zinc-800 rounded-full shadow-sm text-gray-600 dark:text-gray-300 tactile-btn hover:bg-gray-50 dark:hover:bg-zinc-700">◀</button>
       <div id="calendarMonthYear" class="font-display font-bold text-gray-800 dark:text-white capitalize text-xs sm:text-sm truncate px-2">Октябрь 2026</div>
-      <button onclick="changeMonth(1)" class="w-8 h-8 flex items-center justify-center bg-white dark:bg-zinc-800 rounded-full shadow-sm text-gray-600 dark:text-gray-300 tactile-btn hover:bg-gray-50 dark:hover:bg-zinc-700">▶</button>
+      <button onclick="changeMonth(1)" class="w-7 h-7 flex items-center justify-center bg-white dark:bg-zinc-800 rounded-full shadow-sm text-gray-600 dark:text-gray-300 tactile-btn hover:bg-gray-50 dark:hover:bg-zinc-700">▶</button>
+    </div>
+    <div id="calendarNormBox" onclick="showMonthHoursDetails()" class="mb-1.5 px-2.5 py-1 rounded-xl bg-white/50 dark:bg-black/20 border border-white/20 dark:border-white/5 shadow-sm flex items-center gap-1.5 shrink-0 cursor-pointer tactile-btn" title="Накатано часов за месяц">
+      <span class="text-[10px] sm:text-[11px] font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap">⏱ <span id="calHoursDone" class="text-indigo-600 dark:text-indigo-400">≈ 0 ч</span> / <span id="calNormHours">180 ч</span></span>
+      <div class="flex-1 h-1.5 rounded-full bg-gray-200/80 dark:bg-white/10 overflow-hidden min-w-[20px]"><div id="calNormBar" class="h-full rounded-full bg-indigo-500 transition-all" style="width:0%"></div></div>
+      <span id="calNormLeft" class="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap">ост. 180 ч</span>
+      <button onclick="event.stopPropagation(); editMonthNorm()" class="shrink-0 w-5 h-5 flex items-center justify-center rounded-lg bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 text-gray-500 dark:text-gray-300 text-[9px] tactile-btn" title="Изменить норму часов за месяц">✏️</button>
     </div>
     <div class="grid grid-cols-7 gap-1 mb-1 text-center text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-wider"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="text-red-400">Сб</div><div class="text-red-400">Вс</div></div>
-    <div id="calendarViewport" class="mb-2 shrink-0">
+    <div id="calendarViewport" class="mb-1.5 shrink-0">
       <div id="calendarGrid"></div>
     </div>
-    <div class="flex-1 bg-white/40 dark:bg-black/20 rounded-2xl border border-white/20 dark:border-white/5 p-3 flex flex-col min-h-[150px] overflow-hidden mb-2 shadow-inner">
-      <div id="selectedDayTitle" class="text-[11px] sm:text-xs font-bold text-gray-700 dark:text-gray-300 mb-2 border-b border-gray-200/50 dark:border-white/5 pb-2 flex justify-between"><span>Выберите день</span><span id="selectedDayCount" class="text-purple-600 dark:text-purple-400"></span></div>
+    <div class="flex-1 bg-white/40 dark:bg-black/20 rounded-2xl border border-white/20 dark:border-white/5 p-2 flex flex-col min-h-[130px] overflow-hidden mb-1.5 shadow-inner">
+      <div id="selectedDayTitle" class="text-[11px] sm:text-xs font-bold text-gray-700 dark:text-gray-300 mb-1.5 border-b border-gray-200/50 dark:border-white/5 pb-1.5 flex justify-between"><span>Выберите день</span><span id="selectedDayCount" class="text-purple-600 dark:text-purple-400"></span></div>
       <div id="selectedDayShifts" class="flex-1 min-h-0 overflow-y-auto hide-scrollbar space-y-2 pr-1"><div class="text-center text-gray-400 text-xs mt-4 font-medium">В этот день смен нет</div></div>
     </div>
-    <div class="grid grid-cols-3 gap-2 shrink-0">
-      <button onclick="openStorePicker()" class="flex flex-col items-center justify-center py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">➕</span>ТК</button>
-      <button onclick="openTechPicker()" class="flex flex-col items-center justify-center py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">🔧</span>Сервис</button>
-      <button onclick="openCustomTaskModal()" class="flex flex-col items-center justify-center py-2.5 bg-teal-500 hover:bg-teal-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">➕</span>Точка</button>
-      <button onclick="exportMonthReport()" class="flex flex-col items-center justify-center py-2.5 bg-purple-500 hover:bg-purple-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">📥</span>Отчёт</button>
-      <button onclick="exportCalendarBackup()" class="flex flex-col items-center justify-center py-2.5 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-base mb-0.5">💾</span>Бэкап</button>
-      <button onclick="importCalendarBackup()" class="flex flex-col items-center justify-center py-2.5 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-base mb-0.5">📂</span>Загрузить</button>
+    <div class="grid grid-cols-3 gap-1.5 shrink-0">
+      <button onclick="openStorePicker()" class="flex flex-col items-center justify-center py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">➕</span>ТК</button>
+      <button onclick="openTechPicker()" class="flex flex-col items-center justify-center py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">🔧</span>Сервис</button>
+      <button onclick="openCustomTaskModal()" class="flex flex-col items-center justify-center py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">➕</span>Точка</button>
+      <button onclick="exportMonthReport()" class="flex flex-col items-center justify-center py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">📥</span>Отчёт</button>
+      <button onclick="exportCalendarBackup()" class="flex flex-col items-center justify-center py-2 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-base mb-0.5">💾</span>Бэкап</button>
+      <button onclick="importCalendarBackup()" class="flex flex-col items-center justify-center py-2 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-base mb-0.5">📂</span>Загрузить</button>
     </div>
   </div>
 </div>
@@ -880,6 +886,7 @@ function renderCalendar() {
     grid.innerHTML += `<div class="h-8 sm:h-10"></div>`;
   }
   renderAllTimeTotal();
+  renderMonthHours();
 }
 window.selectDate = function(dateStr) { if (window._calSwipeActive) return; playTickSound(); selectedDate = dateStr; renderCalendar(); showDayShifts(dateStr); };
 (function initCalendarSwipe() {
@@ -906,6 +913,7 @@ window.selectDate = function(dateStr) { if (window._calSwipeActive) return; play
 const WORK_BASE_COORDS = { lat: 56.8389, lon: 60.6057 };
 const WORK_ROAD_FACTOR = 1.2; // поправка: дорога длиннее прямой линии
 const WORK_DEFAULT_RATES = { hourly: 240, perKm: 10, speed: 80, loadingHours: 1 };
+const WORK_DEFAULT_NORM_HOURS = 180; // норма часов в месяц по умолчанию
 let workRates = (function() {
   try {
     const saved = JSON.parse(localStorage.getItem('lenta_work_rates_v1')) || {};
@@ -917,9 +925,21 @@ let workRates = (function() {
     };
   } catch (e) { return Object.assign({}, WORK_DEFAULT_RATES); }
 })();
+let workMonthNorms = (function() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('lenta_work_norms_v1'));
+    return saved && typeof saved === 'object' ? saved : {};
+  } catch (e) { return {}; }
+})();
+function getMonthKey(year, month) { return `${year}-${String(month + 1).padStart(2, '0')}`; }
+function getMonthNorm(year, month) {
+  const n = Number(workMonthNorms[getMonthKey(year, month)]);
+  return n > 0 ? n : WORK_DEFAULT_NORM_HOURS;
+}
+function round2(n) { return Math.round(n * 100) / 100; }
 function formatMoney(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
 function formatKm(n) { return Math.round(n).toLocaleString('ru-RU'); }
-function formatHours(h) { return String(Math.round(h * 10) / 10).replace('.', ','); }
+function formatHours(h) { return String(round2(h)).replace('.', ','); }
 function getShiftDestCoords(shift) {
   if (!shift) return null;
   const tk = shift.tk !== undefined && shift.tk !== null ? String(shift.tk) : '';
@@ -935,26 +955,123 @@ function calcShiftEstimate(shift) {
   const dest = getShiftDestCoords(shift);
   if (!dest) return null;
   const straightKm = getDistanceFromLatLonInKm(WORK_BASE_COORDS.lat, WORK_BASE_COORDS.lon, dest.lat, dest.lon);
-  const distanceKm = Math.max(1, Math.round(straightKm * WORK_ROAD_FACTOR * 2)); // туда-обратно
-  const hours = Math.max(1, Math.round((distanceKm / workRates.speed + workRates.loadingHours) * 10) / 10);
-  const routePrice = Math.round(distanceKm * workRates.perKm);
-  const tachographPay = Math.round(hours * workRates.hourly);
-  return { distanceKm, hours, routePrice, tachographPay, total: routePrice + tachographPay };
+  // Расстояние туда-обратно и часы езды округляем вверх — чтобы оценка была не меньше реальности
+  const distanceKm = Math.max(1, Math.ceil(straightKm * WORK_ROAD_FACTOR * 2));
+  const estDrivingHours = Math.max(0.5, Math.ceil((distanceKm / workRates.speed) * 2) / 2);
+  const loadingHours = workRates.loadingHours;
+  const estHours = Math.max(1, round2(estDrivingHours + loadingHours));
+  // Фактические часы по тахографу: сколько ехал + сколько был в отстое
+  const toNum = (v) => {
+    if (v === undefined || v === null || v === '') return null;
+    const n = Number(v);
+    return Number.isFinite(n) && n >= 0 ? round2(n) : null;
+  };
+  const driveIn = toNum(shift.tachoDrive), idleIn = toNum(shift.tachoIdle);
+  const hasActual = driveIn !== null || idleIn !== null;
+  const actualDrive = driveIn !== null ? driveIn : 0;
+  const actualIdle = idleIn !== null ? idleIn : 0;
+  const actualHours = hasActual ? round2(actualDrive + actualIdle) : 0;
+  // В расчёт берём не меньше оценки (главное — чтобы не меньше), но факт свыше оценки учитываем
+  const hours = hasActual ? Math.max(estHours, actualHours) : estHours;
+  const routePrice = Math.ceil(distanceKm * workRates.perKm - 1e-6);
+  const tachographPay = Math.ceil(hours * workRates.hourly - 1e-6);
+  return {
+    distanceKm, estDrivingHours, loadingHours, estHours,
+    hasActual, actualDrive, actualIdle, actualHours,
+    hours, routePrice, tachographPay, total: routePrice + tachographPay
+  };
 }
 function calcAllTimeTotals() {
-  let route = 0, tach = 0, priced = 0, days = 0;
+  let route = 0, tach = 0, hours = 0, priced = 0, days = 0;
   Object.keys(myShifts || {}).forEach(dateStr => {
     const shifts = myShifts[dateStr];
     if (!Array.isArray(shifts) || !shifts.length) return;
     let dayHas = false;
     shifts.forEach(s => {
       const est = calcShiftEstimate(s);
-      if (est) { route += est.routePrice; tach += est.tachographPay; priced++; dayHas = true; }
+      if (est) { route += est.routePrice; tach += est.tachographPay; hours += est.hours; priced++; dayHas = true; }
     });
     if (dayHas) days++;
   });
-  return { route, tach, total: route + tach, priced, days };
+  return { route, tach, hours: round2(hours), total: route + tach, priced, days };
 }
+function calcMonthHours(year, month) {
+  const prefix = getMonthKey(year, month);
+  let hours = 0, estSum = 0, actualSum = 0, drive = 0, idle = 0, priced = 0, actualCount = 0, days = 0;
+  Object.keys(myShifts || {}).filter(d => d.startsWith(prefix)).forEach(dateStr => {
+    const shifts = myShifts[dateStr];
+    if (!Array.isArray(shifts)) return;
+    let dayHas = false;
+    shifts.forEach(s => {
+      const est = calcShiftEstimate(s);
+      if (!est) return;
+      hours += est.hours; estSum += est.estHours; priced++; dayHas = true;
+      if (est.hasActual) { actualCount++; drive += est.actualDrive; idle += est.actualIdle; actualSum += est.actualHours; }
+    });
+    if (dayHas) days++;
+  });
+  const norm = getMonthNorm(year, month);
+  return {
+    hours: round2(hours), estSum: round2(estSum), actualSum: round2(actualSum),
+    drive: round2(drive), idle: round2(idle), priced, actualCount, days, norm,
+    left: Math.max(0, round2(norm - hours)), over: Math.max(0, round2(hours - norm)),
+    pct: norm > 0 ? Math.min(100, Math.round(hours / norm * 100)) : 0
+  };
+}
+function renderMonthHours() {
+  if (typeof currentCalYear === 'undefined' || typeof currentCalMonth === 'undefined') return;
+  const doneEl = document.getElementById('calHoursDone');
+  if (!doneEl) return;
+  const mh = calcMonthHours(currentCalYear, currentCalMonth);
+  const normEl = document.getElementById('calNormHours');
+  const leftEl = document.getElementById('calNormLeft');
+  const bar = document.getElementById('calNormBar');
+  const boxEl = document.getElementById('calendarNormBox');
+  doneEl.textContent = `≈ ${formatHours(mh.hours)} ч`;
+  if (normEl) normEl.textContent = `${formatHours(mh.norm)} ч`;
+  if (leftEl) {
+    if (mh.over > 0) {
+      leftEl.textContent = `переработка +${formatHours(mh.over)} ч`;
+      leftEl.className = 'text-[9px] sm:text-[10px] font-bold text-rose-600 dark:text-rose-400 whitespace-nowrap';
+    } else if (mh.priced > 0 && mh.hours >= mh.norm) {
+      leftEl.textContent = 'норма ✅';
+      leftEl.className = 'text-[9px] sm:text-[10px] font-bold text-emerald-600 dark:text-emerald-400 whitespace-nowrap';
+    } else {
+      leftEl.textContent = `ост. ${formatHours(mh.left)} ч`;
+      leftEl.className = 'text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 whitespace-nowrap';
+    }
+  }
+  if (bar) {
+    bar.style.width = mh.pct + '%';
+    bar.className = 'h-full rounded-full transition-all ' + (mh.over > 0 ? 'bg-rose-500' : (mh.priced > 0 && mh.hours >= mh.norm ? 'bg-emerald-500' : 'bg-indigo-500'));
+  }
+  if (boxEl) boxEl.title = `Накатано ≈ ${formatHours(mh.hours)} ч из ${formatHours(mh.norm)} ч (рейсов: ${mh.priced}, дней: ${mh.days}). Нажмите для подробностей`;
+}
+window.showMonthHoursDetails = function() {
+  playTickSound();
+  if (typeof currentCalYear === 'undefined' || typeof currentCalMonth === 'undefined') return;
+  const mh = calcMonthHours(currentCalYear, currentCalMonth);
+  const monthLabel = `${monthNames[currentCalMonth]} ${currentCalYear}`;
+  if (mh.priced === 0) { showToast(`⏱ ${monthLabel}: рейсов пока нет.<br>Норма — ${formatHours(mh.norm)} ч`); return; }
+  let text = `⏱ <b>${monthLabel}</b>: накатано ≈ ${formatHours(mh.hours)} ч из ${formatHours(mh.norm)} ч<br>` +
+    (mh.over > 0 ? `переработка +${formatHours(mh.over)} ч` : `осталось ${formatHours(mh.left)} ч`) +
+    ` · рейсов: ${mh.priced}`;
+  if (mh.actualCount > 0) text += `<br>По факту (${mh.actualCount}): ехал ${formatHours(mh.drive)} ч + отстой ${formatHours(mh.idle)} ч = ${formatHours(mh.actualHours)} ч`;
+  showToast(text);
+};
+window.editMonthNorm = function() {
+  playTickSound();
+  const monthLabel = `${monthNames[currentCalMonth]} ${currentCalYear}`;
+  const current = getMonthNorm(currentCalYear, currentCalMonth);
+  const input = prompt(`Норма часов за ${monthLabel} (по тахографу):`, String(current));
+  if (input === null) return;
+  const norm = parseFloat(String(input).replace(',', '.'));
+  if (!(norm > 0) || norm > 744) { showToast('⚠️ Введите норму часов от 1 до 744'); return; }
+  workMonthNorms[getMonthKey(currentCalYear, currentCalMonth)] = Math.round(norm * 10) / 10;
+  try { localStorage.setItem('lenta_work_norms_v1', JSON.stringify(workMonthNorms)); } catch (e) {}
+  renderCalendar();
+  showToast(`✅ Норма на ${monthLabel}: ${formatHours(norm)} ч`);
+};
 function renderAllTimeTotal() {
   const el = document.getElementById('calendarAllTimeTotal');
   if (!el) return;
@@ -968,7 +1085,7 @@ window.showAllTimeTotals = function() {
   playTickSound();
   const t = calcAllTimeTotals();
   if (t.priced === 0) { showToast('Пока нет рейсов для расчёта 🤷‍♂️'); return; }
-  showToast(`💰 Всего за всё время (${t.days} дн., ${t.priced} рейс.):<br>маршруты ≈ ${formatMoney(t.route)} + тахограф ≈ ${formatMoney(t.tach)}<br>= <b>≈ ${formatMoney(t.total)}</b>`);
+  showToast(`💰 Всего за всё время (${t.days} дн., ${t.priced} рейс., ≈ ${formatHours(t.hours)} ч):<br>маршруты ≈ ${formatMoney(t.route)} + тахограф ≈ ${formatMoney(t.tach)}<br>= <b>≈ ${formatMoney(t.total)}</b>`);
 };
 function workRatesFooterHtml() {
   return `<div class="flex items-start justify-between gap-2 pt-1 text-[9px] sm:text-[10px] text-gray-400 dark:text-gray-500">
@@ -982,11 +1099,17 @@ window.editWorkRates = function() {
   if (hourlyInput === null) return;
   const perKmInput = prompt('Цена маршрута, ₽ за км (туда-обратно):', String(workRates.perKm));
   if (perKmInput === null) return;
-  const hourly = parseFloat(String(hourlyInput).replace(',', '.'));
-  const perKm = parseFloat(String(perKmInput).replace(',', '.'));
-  if (!(hourly > 0) || !(perKm > 0)) { showToast('⚠️ Введите положительные числа'); return; }
+  const speedInput = prompt('Средняя скорость, км/ч:', String(workRates.speed));
+  if (speedInput === null) return;
+  const loadingInput = prompt('Время на погрузку/разгрузку, ч:', String(workRates.loadingHours));
+  if (loadingInput === null) return;
+  const parseNum = (v) => parseFloat(String(v).replace(',', '.'));
+  const hourly = parseNum(hourlyInput), perKm = parseNum(perKmInput), speed = parseNum(speedInput), loading = parseNum(loadingInput);
+  if (!(hourly > 0) || !(perKm > 0) || !(speed > 0) || !(loading >= 0)) { showToast('⚠️ Введите положительные числа'); return; }
   workRates.hourly = hourly;
   workRates.perKm = perKm;
+  workRates.speed = speed;
+  workRates.loadingHours = loading;
   try { localStorage.setItem('lenta_work_rates_v1', JSON.stringify(workRates)); } catch (e) {}
   if (typeof renderCalendar === 'function') renderCalendar();
   if (typeof selectedDate !== 'undefined' && selectedDate) showDayShifts(selectedDate);
@@ -1003,7 +1126,7 @@ window.showDayShifts = function(dateStr) {
     return;
   }
   let html = '';
-  let dayRoute = 0, dayTach = 0, pricedCount = 0;
+  let dayRoute = 0, dayTach = 0, dayHours = 0, pricedCount = 0;
   shifts.forEach((shift, index) => {
     let badgeClass = "bg-lentaYellow text-lentaDark"; let name = shift.tk !== '-' ? `ТК/РЦ ${shift.tk}` : shift.brand;
     if (shift.brand === "ЗАДАЧА") { badgeClass = "bg-teal-500 text-white"; name = `📌 ${shift.address}`; }
@@ -1013,21 +1136,46 @@ window.showDayShifts = function(dateStr) {
     else if (shift.brand === "РЦ МОЛЛ") badgeClass = "bg-purple-600 text-white";
     const est = calcShiftEstimate(shift);
     let priceHtml = '';
+    let hoursHtml = '';
     if (est) {
-      dayRoute += est.routePrice; dayTach += est.tachographPay; pricedCount++;
+      dayRoute += est.routePrice; dayTach += est.tachographPay; dayHours += est.hours; pricedCount++;
+      const estBreakdown = `Оценка: ${formatHours(est.estDrivingHours)} ч езды (${formatKm(est.distanceKm)} км ÷ ${workRates.speed} км/ч) + ${formatHours(est.loadingHours)} ч погрузки = ${formatHours(est.estHours)} ч`;
+      const driveVal = est.hasActual ? String(est.actualDrive).replace('.', ',') : '';
+      const idleVal = est.hasActual ? String(est.actualIdle).replace('.', ',') : '';
+      const actualRow = est.hasActual
+        ? `<div class="flex items-baseline justify-between gap-2 text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400">
+              <span class="flex-1 min-w-0 leading-tight">🚛 Ехал ${formatHours(est.actualDrive)} ч + ⏸ отстой ${formatHours(est.actualIdle)} ч = ${formatHours(est.actualHours)} ч</span>
+              <span class="shrink-0 whitespace-nowrap font-bold ${est.actualHours > est.estHours ? 'text-amber-600 dark:text-amber-400' : 'text-gray-500 dark:text-gray-400'}">${est.actualHours > est.estHours ? 'выше оценки' : 'в расчёте ' + formatHours(est.hours) + ' ч'}</span>
+            </div>`
+        : '';
       priceHtml = `
           <div class="mt-2 pt-2 border-t border-black/5 dark:border-white/10 space-y-1 text-[10px] sm:text-[11px]">
             <div class="flex items-baseline justify-between gap-2">
               <span class="flex-1 min-w-0 text-gray-500 dark:text-gray-400 leading-tight">💰 Цена маршрута <span class="whitespace-nowrap">(≈ ${formatKm(est.distanceKm)} км)</span></span>
               <span class="shrink-0 font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap">≈ ${formatMoney(est.routePrice)}</span>
             </div>
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="flex-1 min-w-0 text-gray-500 dark:text-gray-400 leading-tight">⏱ Зарплата по тахографу <span class="whitespace-nowrap">(≈ ${formatHours(est.hours)} ч × ${workRates.hourly} ₽)</span></span>
+            <div class="flex items-baseline justify-between gap-2" title="${estBreakdown}">
+              <span class="flex-1 min-w-0 text-gray-500 dark:text-gray-400 leading-tight">⏱ Зарплата по тахографу <span class="whitespace-nowrap">(≈ ${formatHours(est.hours)} ч × ${workRates.hourly} ₽)</span>${!est.hasActual ? `<span class="block text-[9px] text-gray-400 dark:text-gray-500">≈ ${formatHours(est.estDrivingHours)} ч езды + ${formatHours(est.loadingHours)} ч погрузки</span>` : ''}</span>
               <span class="shrink-0 font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap">≈ ${formatMoney(est.tachographPay)}</span>
             </div>
+            ${actualRow}
             <div class="flex items-baseline justify-between gap-2 pt-1 border-t border-dashed border-black/10 dark:border-white/10">
               <span class="font-extrabold text-emerald-600 dark:text-emerald-400">Общая стоимость</span>
               <span class="shrink-0 font-display font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">≈ ${formatMoney(est.total)}</span>
+            </div>
+          </div>`;
+      hoursHtml = `
+          <button onclick="toggleShiftHoursForm(${index})" class="mt-2 w-full flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg bg-indigo-500/5 hover:bg-indigo-500/10 border border-indigo-500/15 text-[9px] sm:text-[10px] font-bold text-indigo-600 dark:text-indigo-300 tactile-btn">
+            <span>${est.hasActual ? `🚛 Ехал ${formatHours(est.actualDrive)} ч · ⏸ Отстой ${formatHours(est.actualIdle)} ч` : '⏱ Указать часы по тахографу'}</span><span>✏️</span>
+          </button>
+          <div id="hoursForm-${index}" class="hours-form hidden mt-1.5 p-2 rounded-lg bg-indigo-500/5 border border-indigo-500/15 text-[10px]">
+            <div class="flex items-end gap-1.5">
+              <label class="flex-1 min-w-0"><span class="block text-[9px] text-gray-500 dark:text-gray-400 mb-0.5">🚛 Ехал, ч</span><input id="driveH-${index}" type="text" inputmode="decimal" value="${driveVal}" placeholder="напр. 9" class="w-full min-w-0 bg-white dark:bg-zinc-800 border border-indigo-500/20 rounded-lg px-2 py-1.5 text-[11px] font-bold text-gray-800 dark:text-gray-100 outline-none focus:ring-2 focus:ring-indigo-500/40"></label>
+              <label class="flex-1 min-w-0"><span class="block text-[9px] text-gray-500 dark:text-gray-400 mb-0.5">⏸ Отстой, ч</span><input id="idleH-${index}" type="text" inputmode="decimal" value="${idleVal}" placeholder="напр. 1" class="w-full min-w-0 bg-white dark:bg-zinc-800 border border-indigo-500/20 rounded-lg px-2 py-1.5 text-[11px] font-bold text-gray-800 dark:text-gray-100 outline-none focus:ring-2 focus:ring-indigo-500/40"></label>
+            </div>
+            <div class="flex gap-1.5 mt-1.5">
+              <button onclick="saveShiftHours('${dateStr}', ${index})" class="flex-1 py-1.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white font-bold text-[10px] tactile-btn">Сохранить</button>
+              ${est.hasActual ? `<button onclick="resetShiftHours('${dateStr}', ${index})" class="px-2.5 py-1.5 rounded-lg bg-white/70 dark:bg-white/10 border border-white/30 dark:border-white/10 text-gray-600 dark:text-gray-300 font-bold text-[10px] tactile-btn">Сбросить</button>` : ''}
             </div>
           </div>`;
     }
@@ -1037,7 +1185,7 @@ window.showDayShifts = function(dateStr) {
         <div class="shift-content bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-white/50 dark:border-white/5 relative shadow-sm will-change-transform">
           <button onclick="deleteShift('${dateStr}', ${index})" class="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-gray-100/50 dark:bg-white/5 hover:bg-red-100 hover:text-red-500 text-gray-400 rounded-full tactile-btn z-10"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
           <div class="flex items-center gap-1.5 mb-1 pr-6"><span class="px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-black uppercase ${badgeClass}">${shift.brand}</span><span class="text-[11px] sm:text-xs font-bold text-gray-800 dark:text-gray-200">${name}</span><span class="text-[9px] sm:text-[10px] text-gray-400 ml-auto mr-1">${shift.time}</span></div>
-          <div class="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 leading-tight pr-6 flex items-center gap-1.5"><span class="flex-1 min-w-0">${shift.brand === 'ЗАДАЧА' ? '📍 ' + shift.city : shift.city + ', ' + shift.address}</span>${shift.visited ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[8px] sm:text-[9px] font-black uppercase tracking-wide">✅ посещён</span>` : ''}</div>${priceHtml}
+          <div class="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 leading-tight pr-6 flex items-center gap-1.5"><span class="flex-1 min-w-0">${shift.brand === 'ЗАДАЧА' ? '📍 ' + shift.city : shift.city + ', ' + shift.address}</span>${shift.visited ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[8px] sm:text-[9px] font-black uppercase tracking-wide">✅ посещён</span>` : ''}</div>${priceHtml}${hoursHtml}
         </div>
       </div>`;
   });
@@ -1046,6 +1194,7 @@ window.showDayShifts = function(dateStr) {
       <div class="mt-1 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[10px] sm:text-[11px] space-y-1">
         <div class="flex items-baseline justify-between gap-2"><span class="text-gray-600 dark:text-gray-300">Маршруты за день (${pricedCount})</span><span class="shrink-0 font-bold text-gray-800 dark:text-gray-100 whitespace-nowrap">≈ ${formatMoney(dayRoute)}</span></div>
         <div class="flex items-baseline justify-between gap-2"><span class="text-gray-600 dark:text-gray-300">Тахограф за день</span><span class="shrink-0 font-bold text-gray-800 dark:text-gray-100 whitespace-nowrap">≈ ${formatMoney(dayTach)}</span></div>
+        <div class="flex items-baseline justify-between gap-2"><span class="text-gray-600 dark:text-gray-300">⏱ Часы за день</span><span class="shrink-0 font-bold text-gray-800 dark:text-gray-100 whitespace-nowrap">≈ ${formatHours(dayHours)} ч</span></div>
         <div class="flex items-baseline justify-between gap-2 pt-1 border-t border-emerald-500/20"><span class="font-extrabold text-emerald-700 dark:text-emerald-400">Итого за день</span><span class="shrink-0 font-display font-extrabold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">≈ ${formatMoney(dayRoute + dayTach)}</span></div>
       </div>`;
   }
@@ -1054,7 +1203,7 @@ window.showDayShifts = function(dateStr) {
   container.querySelectorAll('.shift-item').forEach(el => {
     const content = el.querySelector('.shift-content');
     let startX = 0, currentX = 0, isDragging = false;
-    content.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; currentX = 0; isDragging = true; content.style.transition = 'none'; }, {passive: true});
+    content.addEventListener('touchstart', (e) => { if (e.target.closest('button, input, label, .hours-form')) { isDragging = false; return; } startX = e.touches[0].clientX; currentX = 0; isDragging = true; content.style.transition = 'none'; }, {passive: true});
     content.addEventListener('touchmove', (e) => { if (!isDragging) return; currentX = e.touches[0].clientX - startX; if (currentX < 0) content.style.transform = `translateX(${Math.max(currentX, -120)}px)`; }, {passive: true});
     content.addEventListener('touchend', () => {
       if (!isDragging) return; isDragging = false; content.style.transition = 'transform 0.25s ease';
@@ -1063,6 +1212,52 @@ window.showDayShifts = function(dateStr) {
       currentX = 0;
     });
   });
+};
+window.toggleShiftHoursForm = function(index) {
+  playTickSound();
+  const form = document.getElementById('hoursForm-' + index);
+  if (!form) return;
+  const willOpen = form.classList.contains('hidden');
+  document.querySelectorAll('#selectedDayShifts .hours-form').forEach(f => f.classList.add('hidden'));
+  if (willOpen) {
+    form.classList.remove('hidden');
+    const first = form.querySelector('input');
+    if (first) setTimeout(() => { try { first.focus(); } catch (e) {} }, 50);
+  }
+};
+window.saveShiftHours = function(dateStr, index) {
+  playTickSound();
+  const shifts = myShifts[dateStr];
+  if (!shifts || !shifts[index]) return;
+  const driveEl = document.getElementById('driveH-' + index);
+  const idleEl = document.getElementById('idleH-' + index);
+  const parseH = (v) => { const s = String(v === undefined || v === null ? '' : v).trim().replace(',', '.'); if (!s) return 0; const n = parseFloat(s); return Number.isFinite(n) ? Math.round(n * 100) / 100 : NaN; };
+  const drive = parseH(driveEl ? driveEl.value : '');
+  const idle = parseH(idleEl ? idleEl.value : '');
+  if (Number.isNaN(drive) || Number.isNaN(idle) || drive < 0 || idle < 0 || drive > 99 || idle > 99) { showToast('⚠️ Введите часы от 0 до 99'); return; }
+  if (drive === 0 && idle === 0) {
+    delete shifts[index].tachoDrive; delete shifts[index].tachoIdle;
+    saveShifts(); renderCalendar(); showDayShifts(dateStr);
+    showToast('Часы по тахографу сброшены');
+    return;
+  }
+  shifts[index].tachoDrive = drive;
+  shifts[index].tachoIdle = idle;
+  saveShifts(); renderCalendar(); showDayShifts(dateStr);
+  const est = calcShiftEstimate(myShifts[dateStr][index]);
+  if (est && est.hasActual) {
+    let msg = `✅ Тахограф: ехал ${formatHours(est.actualDrive)} ч + отстой ${formatHours(est.actualIdle)} ч = ${formatHours(est.actualHours)} ч`;
+    if (est.actualHours <= est.estHours) msg += `<br>в расчёте ≈ ${formatHours(est.hours)} ч (не меньше оценки)`;
+    showToast(msg);
+  }
+};
+window.resetShiftHours = function(dateStr, index) {
+  playTickSound();
+  const shifts = myShifts[dateStr];
+  if (!shifts || !shifts[index]) return;
+  delete shifts[index].tachoDrive; delete shifts[index].tachoIdle;
+  saveShifts(); renderCalendar(); showDayShifts(dateStr);
+  showToast('Часы по тахографу сброшены');
 };
 window.deleteShift = function(dateStr, index) {
   playTickSound();
@@ -1211,6 +1406,7 @@ window.exportMonthReport = function() {
         if (est) {
           totalRoute += est.routePrice; totalTach += est.tachographPay; totalPriced++;
           estLine = `Оценка: маршрут ≈ ${formatMoney(est.routePrice)} (≈ ${formatKm(est.distanceKm)} км) + тахограф ≈ ${formatMoney(est.tachographPay)} (≈ ${formatHours(est.hours)} ч × ${workRates.hourly} ₽) = ≈ ${formatMoney(est.total)}\n`;
+          if (est.hasActual) estLine += `Тахограф (факт): ехал ${formatHours(est.actualDrive)} ч + отстой ${formatHours(est.actualIdle)} ч = ${formatHours(est.actualHours)} ч${est.actualHours <= est.estHours ? ` (в расчёте ≈ ${formatHours(est.hours)} ч — не меньше оценки)` : ' (учтено по факту)'}\n`;
         }
         if (s.brand === 'ЗАДАЧА' || s.brand === 'СЕРВИС') reportText += `[${s.time}] ${s.brand}: ${s.address} (${s.city})\n\n`;
         else { const tkName = s.tk !== '-' ? `ТК/РЦ ${s.tk}` : s.brand; reportText += `[${s.time}] ${s.brand} ${tkName} (${s.city})\nАдрес: ${s.address}\n${estLine}\n`; }
@@ -1218,9 +1414,15 @@ window.exportMonthReport = function() {
     }
   });
   reportText += `=========================================\nИТОГО: Дней — ${daysWorked}, Записей — ${totalShifts}\n`;
+  const mh = calcMonthHours(currentCalYear, currentCalMonth);
+  if (mh.priced > 0) {
+    reportText += `ЧАСЫ ЗА МЕСЯЦ: накатано ≈ ${formatHours(mh.hours)} ч из ${formatHours(mh.norm)} ч (${mh.over > 0 ? 'переработка +' + formatHours(mh.over) + ' ч' : 'осталось ' + formatHours(mh.left) + ' ч'})`;
+    if (mh.actualCount > 0) reportText += `\nПо тахографу (факт, ${mh.actualCount} рейс.): ехал ${formatHours(mh.drive)} ч + отстой ${formatHours(mh.idle)} ч = ${formatHours(mh.actualHours)} ч`;
+    reportText += '\n';
+  }
   if (totalPriced > 0) reportText += `ОЦЕНКА ЗА МЕСЯЦ: маршруты ≈ ${formatMoney(totalRoute)}, тахограф ≈ ${formatMoney(totalTach)}, общая стоимость ≈ ${formatMoney(totalRoute + totalTach)}\n`;
   const allTime = calcAllTimeTotals();
-  if (allTime.priced > 0) reportText += `ВСЕГО ЗА ВСЁ ВРЕМЯ (${allTime.days} дн.): маршруты ≈ ${formatMoney(allTime.route)}, тахограф ≈ ${formatMoney(allTime.tach)}, общая стоимость ≈ ${formatMoney(allTime.total)}\n`;
+  if (allTime.priced > 0) reportText += `ВСЕГО ЗА ВСЁ ВРЕМЯ (${allTime.days} дн.): маршруты ≈ ${formatMoney(allTime.route)}, тахограф ≈ ${formatMoney(allTime.tach)}, общая стоимость ≈ ${formatMoney(allTime.total)}, часов ≈ ${formatHours(allTime.hours)}\n`;
   reportText += `\n* Отчёт из приложения «ЛЕНТА»`;
   const blob = new Blob([reportText], {type: "text/plain;charset=utf-8"}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Reysi_${monthNames[currentCalMonth]}_${currentCalYear}.txt`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast("Файл отчёта скачан! 📁");
 };
