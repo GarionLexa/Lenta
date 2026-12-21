@@ -450,21 +450,21 @@ html:has(#ny-splash) { overflow: hidden; }
 
 <!-- Календарь -->
 <div id="calendarModal" class="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5">
-  <div class="rounded-[32px] p-5 sm:p-7 w-full max-w-sm relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[90vh]">
+  <div class="rounded-[32px] p-3 sm:p-7 w-full max-w-sm relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto hide-scrollbar">
     <button onclick="closeCalendarModal();" class="absolute top-3 right-3 sm:top-5 sm:right-5 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2 sm:p-2.5 rounded-full tactile-btn z-10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-    <h3 class="text-base sm:text-lg font-display font-extrabold text-purple-600 dark:text-purple-400 mb-4 uppercase pr-8 mt-1 flex items-center gap-2"><span>📅</span> Мои смены</h3>
-    <div class="flex justify-between items-center mb-4 bg-white/50 dark:bg-black/20 p-1.5 rounded-2xl border border-white/20 dark:border-white/5 shadow-sm">
+    <h3 class="text-base sm:text-lg font-display font-extrabold text-purple-600 dark:text-purple-400 mb-2 uppercase pr-8 mt-1 flex items-center gap-2 flex-wrap"><span>📅 Мои смены</span><div id="calendarAllTimeTotal" onclick="showAllTimeTotals()" role="button" class="ml-auto normal-case text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-1 rounded-lg whitespace-nowrap hidden cursor-pointer tactile-btn" title="Общая стоимость по всем рейсам и всем дням">💰 Всего ≈ 0 ₽</div></h3>
+    <div class="flex justify-between items-center mb-2 bg-white/50 dark:bg-black/20 p-1.5 rounded-2xl border border-white/20 dark:border-white/5 shadow-sm">
       <button onclick="changeMonth(-1)" class="w-8 h-8 flex items-center justify-center bg-white dark:bg-zinc-800 rounded-full shadow-sm text-gray-600 dark:text-gray-300 tactile-btn hover:bg-gray-50 dark:hover:bg-zinc-700">◀</button>
       <div id="calendarMonthYear" class="font-display font-bold text-gray-800 dark:text-white capitalize text-xs sm:text-sm truncate px-2">Октябрь 2026</div>
       <button onclick="changeMonth(1)" class="w-8 h-8 flex items-center justify-center bg-white dark:bg-zinc-800 rounded-full shadow-sm text-gray-600 dark:text-gray-300 tactile-btn hover:bg-gray-50 dark:hover:bg-zinc-700">▶</button>
     </div>
     <div class="grid grid-cols-7 gap-1 mb-1 text-center text-[9px] sm:text-[10px] font-bold text-gray-400 uppercase tracking-wider"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div class="text-red-400">Сб</div><div class="text-red-400">Вс</div></div>
-    <div id="calendarViewport" class="mb-4">
+    <div id="calendarViewport" class="mb-2 shrink-0">
       <div id="calendarGrid"></div>
     </div>
-    <div class="flex-1 bg-white/40 dark:bg-black/20 rounded-2xl border border-white/20 dark:border-white/5 p-3 flex flex-col min-h-[120px] overflow-hidden mb-4 shadow-inner">
+    <div class="flex-1 bg-white/40 dark:bg-black/20 rounded-2xl border border-white/20 dark:border-white/5 p-3 flex flex-col min-h-[150px] overflow-hidden mb-2 shadow-inner">
       <div id="selectedDayTitle" class="text-[11px] sm:text-xs font-bold text-gray-700 dark:text-gray-300 mb-2 border-b border-gray-200/50 dark:border-white/5 pb-2 flex justify-between"><span>Выберите день</span><span id="selectedDayCount" class="text-purple-600 dark:text-purple-400"></span></div>
-      <div id="selectedDayShifts" class="flex-1 overflow-y-auto hide-scrollbar space-y-2 pr-1"><div class="text-center text-gray-400 text-xs mt-4 font-medium">В этот день смен нет</div></div>
+      <div id="selectedDayShifts" class="flex-1 min-h-0 overflow-y-auto hide-scrollbar space-y-2 pr-1"><div class="text-center text-gray-400 text-xs mt-4 font-medium">В этот день смен нет</div></div>
     </div>
     <div class="grid grid-cols-3 gap-2 shrink-0">
       <button onclick="openStorePicker()" class="flex flex-col items-center justify-center py-2.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">➕</span>ТК</button>
@@ -851,7 +851,7 @@ function renderCalendar() {
   const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
   let startDay = firstDay - 1; if (startDay === -1) startDay = 6;
   
-  for (let i = 0; i < startDay; i++) grid.innerHTML += `<div class="h-9 sm:h-10"></div>`;
+  for (let i = 0; i < startDay; i++) grid.innerHTML += `<div class="h-8 sm:h-10"></div>`;
   
   const todayStr = getTodayStr();
   for (let day = 1; day <= daysInMonth; day++) {
@@ -861,7 +861,7 @@ function renderCalendar() {
     const hasShift = myShifts[dateStr] && myShifts[dateStr].length > 0;
     const isSelected = dateStr === selectedDate;
     const isToday = dateStr === todayStr;
-    let classes = "flex flex-col items-center justify-center rounded-xl cursor-pointer transition-all tactile-btn relative border h-9 sm:h-10 text-[12px] sm:text-[13px] ";
+    let classes = "flex flex-col items-center justify-center rounded-xl cursor-pointer transition-all tactile-btn relative border h-8 sm:h-10 text-[12px] sm:text-[13px] ";
     if (isSelected) classes += "bg-purple-500 text-white border-purple-600 shadow-md font-bold scale-[1.05] z-10 ";
     else if (hasShift) classes += "bg-purple-500/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/30 font-bold ";
     else if (isToday) classes += "bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-white/10 font-bold ";
@@ -877,8 +877,9 @@ function renderCalendar() {
   
   const totalCells = startDay + daysInMonth;
   for (let i = totalCells; i < 42; i++) {
-    grid.innerHTML += `<div class="h-9 sm:h-10"></div>`;
+    grid.innerHTML += `<div class="h-8 sm:h-10"></div>`;
   }
+  renderAllTimeTotal();
 }
 window.selectDate = function(dateStr) { if (window._calSwipeActive) return; playTickSound(); selectedDate = dateStr; renderCalendar(); showDayShifts(dateStr); };
 (function initCalendarSwipe() {
@@ -940,6 +941,35 @@ function calcShiftEstimate(shift) {
   const tachographPay = Math.round(hours * workRates.hourly);
   return { distanceKm, hours, routePrice, tachographPay, total: routePrice + tachographPay };
 }
+function calcAllTimeTotals() {
+  let route = 0, tach = 0, priced = 0, days = 0;
+  Object.keys(myShifts || {}).forEach(dateStr => {
+    const shifts = myShifts[dateStr];
+    if (!Array.isArray(shifts) || !shifts.length) return;
+    let dayHas = false;
+    shifts.forEach(s => {
+      const est = calcShiftEstimate(s);
+      if (est) { route += est.routePrice; tach += est.tachographPay; priced++; dayHas = true; }
+    });
+    if (dayHas) days++;
+  });
+  return { route, tach, total: route + tach, priced, days };
+}
+function renderAllTimeTotal() {
+  const el = document.getElementById('calendarAllTimeTotal');
+  if (!el) return;
+  const t = calcAllTimeTotals();
+  if (t.priced === 0) { el.classList.add('hidden'); el.textContent = '💰 Всего ≈ 0 ₽'; return; }
+  el.classList.remove('hidden');
+  el.textContent = `💰 Всего ≈ ${formatMoney(t.total)}`;
+  el.title = `Общая стоимость по всем рейсам и всем дням (${t.days} дн.): маршруты ≈ ${formatMoney(t.route)} + тахограф ≈ ${formatMoney(t.tach)}`;
+}
+window.showAllTimeTotals = function() {
+  playTickSound();
+  const t = calcAllTimeTotals();
+  if (t.priced === 0) { showToast('Пока нет рейсов для расчёта 🤷‍♂️'); return; }
+  showToast(`💰 Всего за всё время (${t.days} дн., ${t.priced} рейс.):<br>маршруты ≈ ${formatMoney(t.route)} + тахограф ≈ ${formatMoney(t.tach)}<br>= <b>≈ ${formatMoney(t.total)}</b>`);
+};
 function workRatesFooterHtml() {
   return `<div class="flex items-start justify-between gap-2 pt-1 text-[9px] sm:text-[10px] text-gray-400 dark:text-gray-500">
     <span class="leading-tight">Расчёт: ${workRates.hourly} ₽/ч по тахографу · ${workRates.perKm} ₽/км маршрута · ${workRates.speed} км/ч + ${formatHours(workRates.loadingHours)} ч на погрузку</span>
@@ -1189,6 +1219,8 @@ window.exportMonthReport = function() {
   });
   reportText += `=========================================\nИТОГО: Дней — ${daysWorked}, Записей — ${totalShifts}\n`;
   if (totalPriced > 0) reportText += `ОЦЕНКА ЗА МЕСЯЦ: маршруты ≈ ${formatMoney(totalRoute)}, тахограф ≈ ${formatMoney(totalTach)}, общая стоимость ≈ ${formatMoney(totalRoute + totalTach)}\n`;
+  const allTime = calcAllTimeTotals();
+  if (allTime.priced > 0) reportText += `ВСЕГО ЗА ВСЁ ВРЕМЯ (${allTime.days} дн.): маршруты ≈ ${formatMoney(allTime.route)}, тахограф ≈ ${formatMoney(allTime.tach)}, общая стоимость ≈ ${formatMoney(allTime.total)}\n`;
   reportText += `\n* Отчёт из приложения «ЛЕНТА»`;
   const blob = new Blob([reportText], {type: "text/plain;charset=utf-8"}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Reysi_${monthNames[currentCalMonth]}_${currentCalYear}.txt`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast("Файл отчёта скачан! 📁");
 };
@@ -1363,7 +1395,7 @@ window.clearSearch = function() { searchInput.value = ''; clearSearchBtn.classLi
 window.closeCard = function(btn) { playTickSound(); if (searchInput.value.trim() !== '') clearSearch(); else { const c = btn.closest('.store-card'); if (c) c.style.display = 'none'; } };
 function showToast(message) {
   let toast = document.getElementById('toast-notification');
-  if (!toast) { toast = document.createElement('div'); toast.id = 'toast-notification'; toast.className = 'fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-gray-900/90 text-white px-6 py-3.5 rounded-2xl shadow-2xl z-[200] font-bold text-[13px] text-center border border-white/20 backdrop-blur-md transition-all duration-300 opacity-0 scale-95 pointer-events-none whitespace-nowrap'; document.body.appendChild(toast); }
+  if (!toast) { toast = document.createElement('div'); toast.id = 'toast-notification'; toast.className = 'fixed bottom-24 left-1/2 transform -translate-x-1/2 bg-gray-900/90 text-white px-5 py-3 rounded-2xl shadow-2xl z-[200] font-bold text-[12px] sm:text-[13px] text-center border border-white/20 backdrop-blur-md transition-all duration-300 opacity-0 scale-95 pointer-events-none max-w-[92vw] leading-snug'; document.body.appendChild(toast); }
   toast.innerHTML = message; void toast.offsetWidth; toast.classList.remove('opacity-0', 'scale-95'); toast.classList.add('opacity-100', 'scale-100');
   if (toast.timeoutId) clearTimeout(toast.timeoutId); toast.timeoutId = setTimeout(() => { toast.classList.remove('opacity-100', 'scale-100'); toast.classList.add('opacity-0', 'scale-95'); }, 3000);
 }
