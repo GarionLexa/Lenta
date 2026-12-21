@@ -4,6 +4,8 @@ buildscript {
     
     repositories {
         google()
+        // Зеркало Maven Central в Google Cloud: страхует CI от 429 Too Many Requests
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
     dependencies {
@@ -20,6 +22,7 @@ apply from: "variables.gradle"
 allprojects {
     repositories {
         google()
+        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
         mavenCentral()
     }
 }

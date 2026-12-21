@@ -71,11 +71,21 @@ jobs:
           ALIAS="$(printf '%s' "$KEY_ALIAS" | tr -d '\r\n')"
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease \
-            -Pandroid.injected.signing.store.file="$PWD/app/my-release-key.jks" \
-            -Pandroid.injected.signing.store.password="$KS_PASS" \
-            -Pandroid.injected.signing.key.alias="$ALIAS" \
-            -Pandroid.injected.signing.key.password="$K_PASS"
+          # Повторяем сборку при сетевых сбоях (например, 429 Too Many Requests от Maven Central)
+          for attempt in 1 2 3; do
+            if ./gradlew assembleRelease \
+              -Pandroid.injected.signing.store.file="$PWD/app/my-release-key.jks" \
+              -Pandroid.injected.signing.store.password="$KS_PASS" \
+              -Pandroid.injected.signing.key.alias="$ALIAS" \
+              -Pandroid.injected.signing.key.password="$K_PASS"; then
+              break
+            fi
+            if [ "$attempt" = "3" ]; then
+              exit 1
+            fi
+            echo "Gradle build failed (attempt $attempt), retrying in 20s..."
+            sleep 20
+          done
           ls -la app/build/outputs/apk/release/
 
       - name: Upload APK
