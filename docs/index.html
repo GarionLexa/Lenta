@@ -899,12 +899,81 @@ window.selectDate = function(dateStr) { if (window._calSwipeActive) return; play
   }, {passive: true});
 })();
 
+// ========== ПРИБЛИЗИТЕЛЬНАЯ СТОИМОСТЬ РЕЙСОВ ==========
+// Оценка рейса: расстояние от Екатеринбурга до точки (туда-обратно) × ставка за км
+// + время по тахографу (дорога + погрузка/разгрузка) × ставка за час.
+const WORK_BASE_COORDS = { lat: 56.8389, lon: 60.6057 };
+const WORK_ROAD_FACTOR = 1.2; // поправка: дорога длиннее прямой линии
+const WORK_DEFAULT_RATES = { hourly: 240, perKm: 10, speed: 80, loadingHours: 1 };
+let workRates = (function() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('lenta_work_rates_v1')) || {};
+    return {
+      hourly: Number(saved.hourly) > 0 ? Number(saved.hourly) : WORK_DEFAULT_RATES.hourly,
+      perKm: Number(saved.perKm) > 0 ? Number(saved.perKm) : WORK_DEFAULT_RATES.perKm,
+      speed: Number(saved.speed) > 0 ? Number(saved.speed) : WORK_DEFAULT_RATES.speed,
+      loadingHours: Number(saved.loadingHours) >= 0 ? Number(saved.loadingHours) : WORK_DEFAULT_RATES.loadingHours
+    };
+  } catch (e) { return Object.assign({}, WORK_DEFAULT_RATES); }
+})();
+function formatMoney(n) { return Math.round(n).toLocaleString('ru-RU') + ' ₽'; }
+function formatKm(n) { return Math.round(n).toLocaleString('ru-RU'); }
+function formatHours(h) { return String(Math.round(h * 10) / 10).replace('.', ','); }
+function getShiftDestCoords(shift) {
+  if (!shift) return null;
+  const tk = shift.tk !== undefined && shift.tk !== null ? String(shift.tk) : '';
+  if (tk && tk !== '-' && window.storeCoords && window.storeCoords[tk]) return window.storeCoords[tk];
+  const city = String(shift.city || '').trim().toLowerCase();
+  if (!city || !window.storeCoords) return null;
+  const pts = stores.filter(s => String(s.city || '').trim().toLowerCase() === city && window.storeCoords[s.tk]).map(s => window.storeCoords[s.tk]);
+  if (!pts.length) return null;
+  return { lat: pts.reduce((a, p) => a + p.lat, 0) / pts.length, lon: pts.reduce((a, p) => a + p.lon, 0) / pts.length };
+}
+function calcShiftEstimate(shift) {
+  if (!shift || shift.brand === 'ЗАДАЧА' || shift.brand === 'СЕРВИС') return null;
+  const dest = getShiftDestCoords(shift);
+  if (!dest) return null;
+  const straightKm = getDistanceFromLatLonInKm(WORK_BASE_COORDS.lat, WORK_BASE_COORDS.lon, dest.lat, dest.lon);
+  const distanceKm = Math.max(1, Math.round(straightKm * WORK_ROAD_FACTOR * 2)); // туда-обратно
+  const hours = Math.max(1, Math.round((distanceKm / workRates.speed + workRates.loadingHours) * 10) / 10);
+  const routePrice = Math.round(distanceKm * workRates.perKm);
+  const tachographPay = Math.round(hours * workRates.hourly);
+  return { distanceKm, hours, routePrice, tachographPay, total: routePrice + tachographPay };
+}
+function workRatesFooterHtml() {
+  return `<div class="flex items-start justify-between gap-2 pt-1 text-[9px] sm:text-[10px] text-gray-400 dark:text-gray-500">
+    <span class="leading-tight">Расчёт: ${workRates.hourly} ₽/ч по тахографу · ${workRates.perKm} ₽/км маршрута · ${workRates.speed} км/ч + ${formatHours(workRates.loadingHours)} ч на погрузку</span>
+    <button onclick="editWorkRates()" class="shrink-0 underline decoration-dotted underline-offset-2 hover:text-gray-600 dark:hover:text-gray-300 tactile-btn">Изменить</button>
+  </div>`;
+}
+window.editWorkRates = function() {
+  playTickSound();
+  const hourlyInput = prompt('Ставка по тахографу, ₽/час:', String(workRates.hourly));
+  if (hourlyInput === null) return;
+  const perKmInput = prompt('Цена маршрута, ₽ за км (туда-обратно):', String(workRates.perKm));
+  if (perKmInput === null) return;
+  const hourly = parseFloat(String(hourlyInput).replace(',', '.'));
+  const perKm = parseFloat(String(perKmInput).replace(',', '.'));
+  if (!(hourly > 0) || !(perKm > 0)) { showToast('⚠️ Введите положительные числа'); return; }
+  workRates.hourly = hourly;
+  workRates.perKm = perKm;
+  try { localStorage.setItem('lenta_work_rates_v1', JSON.stringify(workRates)); } catch (e) {}
+  if (typeof renderCalendar === 'function') renderCalendar();
+  if (typeof selectedDate !== 'undefined' && selectedDate) showDayShifts(selectedDate);
+  showToast('✅ Тариф обновлён');
+};
+
 window.showDayShifts = function(dateStr) {
   const parts = dateStr.split('-');
   document.getElementById('selectedDayTitle').innerHTML = `<span>${parts[2]}.${parts[1]}.${parts[0]}</span><span class="text-purple-600 dark:text-purple-400">${myShifts[dateStr] ? myShifts[dateStr].length + ' рейс(ов)' : ''}</span>`;
-  const container = document.getElementById('selectedDayShifts'); container.innerHTML = '';
+  const container = document.getElementById('selectedDayShifts');
   const shifts = myShifts[dateStr];
-  if (!shifts || shifts.length === 0) { container.innerHTML = `<div class="text-center text-gray-400 text-[11px] sm:text-xs mt-4">В этот день рейсов нет</div>`; return; }
+  if (!shifts || shifts.length === 0) {
+    container.innerHTML = `<div class="text-center text-gray-400 text-[11px] sm:text-xs mt-4">В этот день рейсов нет</div>` + workRatesFooterHtml();
+    return;
+  }
+  let html = '';
+  let dayRoute = 0, dayTach = 0, pricedCount = 0;
   shifts.forEach((shift, index) => {
     let badgeClass = "bg-lentaYellow text-lentaDark"; let name = shift.tk !== '-' ? `ТК/РЦ ${shift.tk}` : shift.brand;
     if (shift.brand === "ЗАДАЧА") { badgeClass = "bg-teal-500 text-white"; name = `📌 ${shift.address}`; }
@@ -912,16 +981,46 @@ window.showDayShifts = function(dateStr) {
     else if (shift.brand === "О'КЕЙ") badgeClass = "bg-red-600 text-white";
     else if (shift.brand === "МОНЕТКА") badgeClass = "bg-orange-500 text-white";
     else if (shift.brand === "РЦ МОЛЛ") badgeClass = "bg-purple-600 text-white";
-    container.innerHTML += `
+    const est = calcShiftEstimate(shift);
+    let priceHtml = '';
+    if (est) {
+      dayRoute += est.routePrice; dayTach += est.tachographPay; pricedCount++;
+      priceHtml = `
+          <div class="mt-2 pt-2 border-t border-black/5 dark:border-white/10 space-y-1 text-[10px] sm:text-[11px]">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="flex-1 min-w-0 text-gray-500 dark:text-gray-400 leading-tight">💰 Цена маршрута <span class="whitespace-nowrap">(≈ ${formatKm(est.distanceKm)} км)</span></span>
+              <span class="shrink-0 font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap">≈ ${formatMoney(est.routePrice)}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="flex-1 min-w-0 text-gray-500 dark:text-gray-400 leading-tight">⏱ Зарплата по тахографу <span class="whitespace-nowrap">(≈ ${formatHours(est.hours)} ч × ${workRates.hourly} ₽)</span></span>
+              <span class="shrink-0 font-bold text-gray-700 dark:text-gray-200 whitespace-nowrap">≈ ${formatMoney(est.tachographPay)}</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 pt-1 border-t border-dashed border-black/10 dark:border-white/10">
+              <span class="font-extrabold text-emerald-600 dark:text-emerald-400">Общая стоимость</span>
+              <span class="shrink-0 font-display font-extrabold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">≈ ${formatMoney(est.total)}</span>
+            </div>
+          </div>`;
+    }
+    html += `
       <div class="shift-item relative overflow-hidden rounded-xl animate-reveal" data-date="${dateStr}" data-index="${index}">
         <div class="absolute inset-0 bg-red-500 flex items-center justify-end pr-4 text-white font-bold text-xs pointer-events-none"><span>Удалить 🗑</span></div>
-        <div class="shift-content bg-white/80 dark:bg-black/40 p-2.5 rounded-xl border border-white/50 dark:border-white/5 relative shadow-sm will-change-transform">
+        <div class="shift-content bg-white dark:bg-zinc-900 p-2.5 rounded-xl border border-white/50 dark:border-white/5 relative shadow-sm will-change-transform">
           <button onclick="deleteShift('${dateStr}', ${index})" class="absolute top-1 right-1 w-6 h-6 flex items-center justify-center bg-gray-100/50 dark:bg-white/5 hover:bg-red-100 hover:text-red-500 text-gray-400 rounded-full tactile-btn z-10"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
           <div class="flex items-center gap-1.5 mb-1 pr-6"><span class="px-1.5 py-0.5 rounded text-[8px] sm:text-[9px] font-black uppercase ${badgeClass}">${shift.brand}</span><span class="text-[11px] sm:text-xs font-bold text-gray-800 dark:text-gray-200">${name}</span><span class="text-[9px] sm:text-[10px] text-gray-400 ml-auto mr-1">${shift.time}</span></div>
-          <div class="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 leading-tight pr-6 flex items-center gap-1.5"><span class="flex-1 min-w-0">${shift.brand === 'ЗАДАЧА' ? '📍 ' + shift.city : shift.city + ', ' + shift.address}</span>${shift.visited ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[8px] sm:text-[9px] font-black uppercase tracking-wide">✅ посещён</span>` : ''}</div>
+          <div class="text-[9px] sm:text-[10px] text-gray-500 dark:text-gray-400 leading-tight pr-6 flex items-center gap-1.5"><span class="flex-1 min-w-0">${shift.brand === 'ЗАДАЧА' ? '📍 ' + shift.city : shift.city + ', ' + shift.address}</span>${shift.visited ? `<span class="shrink-0 px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 text-[8px] sm:text-[9px] font-black uppercase tracking-wide">✅ посещён</span>` : ''}</div>${priceHtml}
         </div>
       </div>`;
   });
+  if (pricedCount > 0) {
+    html += `
+      <div class="mt-1 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-[10px] sm:text-[11px] space-y-1">
+        <div class="flex items-baseline justify-between gap-2"><span class="text-gray-600 dark:text-gray-300">Маршруты за день (${pricedCount})</span><span class="shrink-0 font-bold text-gray-800 dark:text-gray-100 whitespace-nowrap">≈ ${formatMoney(dayRoute)}</span></div>
+        <div class="flex items-baseline justify-between gap-2"><span class="text-gray-600 dark:text-gray-300">Тахограф за день</span><span class="shrink-0 font-bold text-gray-800 dark:text-gray-100 whitespace-nowrap">≈ ${formatMoney(dayTach)}</span></div>
+        <div class="flex items-baseline justify-between gap-2 pt-1 border-t border-emerald-500/20"><span class="font-extrabold text-emerald-700 dark:text-emerald-400">Итого за день</span><span class="shrink-0 font-display font-extrabold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">≈ ${formatMoney(dayRoute + dayTach)}</span></div>
+      </div>`;
+  }
+  html += workRatesFooterHtml();
+  container.innerHTML = html;
   container.querySelectorAll('.shift-item').forEach(el => {
     const content = el.querySelector('.shift-content');
     let startX = 0, currentX = 0, isDragging = false;
@@ -1069,16 +1168,28 @@ window.saveCustomTech = function() {
 window.deleteCustomTech = function(id) { if (!confirm("Удалить эту точку?")) return; customTechStations = customTechStations.filter(s => s.id !== id); try { localStorage.setItem('lenta_custom_tech', JSON.stringify(customTechStations)); } catch(e) {} showToast("Точка удалена"); renderCards(); };
 window.exportMonthReport = function() {
   playTickSound(); const m = String(currentCalMonth + 1).padStart(2, '0'); const prefix = `${currentCalYear}-${m}`; let reportText = `ОТЧЕТ О РЕЙСАХ: ${monthNames[currentCalMonth].toUpperCase()} ${currentCalYear}\n=========================================\n\n`;
-  let totalShifts = 0; let daysWorked = 0; const days = Object.keys(myShifts).filter(d => d.startsWith(prefix)).sort();
+  let totalShifts = 0; let daysWorked = 0; let totalRoute = 0, totalTach = 0, totalPriced = 0; const days = Object.keys(myShifts).filter(d => d.startsWith(prefix)).sort();
   if (days.length === 0) { showToast("В этом месяце нет записей 🤷‍♂️"); return; }
   days.forEach(dateStr => {
     const shifts = myShifts[dateStr];
     if (shifts && shifts.length > 0) {
       daysWorked++; const [y, mo, d] = dateStr.split('-'); reportText += `📅 ${d}.${mo}.${y} (Записей: ${shifts.length})\n-----------------------------------------\n`;
-      shifts.forEach(s => { totalShifts++; if (s.brand === 'ЗАДАЧА' || s.brand === 'СЕРВИС') reportText += `[${s.time}] ${s.brand}: ${s.address} (${s.city})\n\n`; else { const tkName = s.tk !== '-' ? `ТК/РЦ ${s.tk}` : s.brand; reportText += `[${s.time}] ${s.brand} ${tkName} (${s.city})\nАдрес: ${s.address}\n\n`; } });
+      shifts.forEach(s => {
+        totalShifts++;
+        const est = calcShiftEstimate(s);
+        let estLine = '';
+        if (est) {
+          totalRoute += est.routePrice; totalTach += est.tachographPay; totalPriced++;
+          estLine = `Оценка: маршрут ≈ ${formatMoney(est.routePrice)} (≈ ${formatKm(est.distanceKm)} км) + тахограф ≈ ${formatMoney(est.tachographPay)} (≈ ${formatHours(est.hours)} ч × ${workRates.hourly} ₽) = ≈ ${formatMoney(est.total)}\n`;
+        }
+        if (s.brand === 'ЗАДАЧА' || s.brand === 'СЕРВИС') reportText += `[${s.time}] ${s.brand}: ${s.address} (${s.city})\n\n`;
+        else { const tkName = s.tk !== '-' ? `ТК/РЦ ${s.tk}` : s.brand; reportText += `[${s.time}] ${s.brand} ${tkName} (${s.city})\nАдрес: ${s.address}\n${estLine}\n`; }
+      });
     }
   });
-  reportText += `=========================================\nИТОГО: Дней — ${daysWorked}, Записей — ${totalShifts}\n\n* Отчёт из приложения «ЛЕНТА»`;
+  reportText += `=========================================\nИТОГО: Дней — ${daysWorked}, Записей — ${totalShifts}\n`;
+  if (totalPriced > 0) reportText += `ОЦЕНКА ЗА МЕСЯЦ: маршруты ≈ ${formatMoney(totalRoute)}, тахограф ≈ ${formatMoney(totalTach)}, общая стоимость ≈ ${formatMoney(totalRoute + totalTach)}\n`;
+  reportText += `\n* Отчёт из приложения «ЛЕНТА»`;
   const blob = new Blob([reportText], {type: "text/plain;charset=utf-8"}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Reysi_${monthNames[currentCalMonth]}_${currentCalYear}.txt`; document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url); showToast("Файл отчёта скачан! 📁");
 };
 window.exportCalendarBackup = function() { playTickSound(); if (Object.keys(myShifts).length === 0) { showToast("Нет данных 🤷‍♂️"); return; } const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(myShifts, null, 2)); const a = document.createElement('a'); a.setAttribute("href", dataStr); a.setAttribute("download", `lenta_backup_${getTodayStr()}.json`); document.body.appendChild(a); a.click(); a.remove(); showToast("Бэкап сохранён! 💾"); };
