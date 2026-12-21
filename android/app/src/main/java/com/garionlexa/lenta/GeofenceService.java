@@ -474,7 +474,7 @@ public class GeofenceService extends Service {
                 .setStyle(new Notification.BigTextStyle().bigText(bigText))
                 .setAutoCancel(true)
                 .setContentIntent(openPi)
-                .setCategory(Notification.CATEGORY_LOCATION)
+                .setCategory(Notification.CATEGORY_NAVIGATION)
                 .setVisibility(Notification.VISIBILITY_PUBLIC)
                 .setWhen(System.currentTimeMillis())
                 .setShowWhen(true)
@@ -503,7 +503,7 @@ public class GeofenceService extends Service {
                 .setStyle(new Notification.BigTextStyle().bigText(body))
                 .setAutoCancel(true)
                 .setContentIntent(contentIntent(context))
-                .setCategory(Notification.CATEGORY_LOCATION);
+                .setCategory(Notification.CATEGORY_NAVIGATION);
         try {
             nm.notify("geo-test", NOTIF_ALERT_ID, b.build());
             return true;
