@@ -136,7 +136,7 @@ body {
 .icon-btn.hidden { display: none !important; }
 .icon-btn.apk-btn { background: linear-gradient(135deg, #004182 0%, #002B5E 100%); color: #fff; border-color: rgba(255,255,255,.14); box-shadow: 0 10px 20px -12px rgba(2,32,94,.8); flex-direction: column; gap: 0; }
 .icon-btn.apk-btn:hover { background: linear-gradient(135deg, #0056a8 0%, #003a73 100%); color: #fff; }
-.icon-btn.install-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border-color: transparent; box-shadow: 0 10px 20px -12px rgba(5,150,105,.7); }
+.icon-btn.install-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border-color: transparent; box-shadow: 0 10px 20px -12px rgba(5,150,105,.7); flex-direction: column; gap: 0; }
 .icon-btn.install-btn:hover { background: linear-gradient(135deg, #34d399 0%, #10b981 100%); color: #fff; }
 .icon-btn.tool-btn { width: 44px; height: 44px; border-radius: 15px; }
 .icon-btn.tool-home { color: #4f46e5; }
@@ -879,7 +879,7 @@ html:has(#ny-splash) { overflow: hidden; }
       </div>
       
       <div class="flex items-center gap-1 sm:gap-2 shrink-0 xl:order-last ml-auto">
-        <button id="installPwaBtn" onclick="installPwa()" class="hidden icon-btn install-btn" title="Установить" aria-label="Установить приложение"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button>
+        <button id="installPwaBtn" onclick="installPwa()" class="hidden icon-btn install-btn" title="Установить приложение (PWA)" aria-label="Установить приложение (PWA)"><svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M10 18.5h4M12 6.5v6m0 0l-2.2-2.2M12 12.5l2.2-2.2"/></svg><span class="text-[7px] sm:text-[8px] font-black leading-none tracking-wide -mt-0.5">PWA</span></button>
         <a id="downloadApkBtn" href="https://github.com/GarionLexa/Lenta-test-2/releases/download/apk-latest/app-release.apk" onclick="onApkDownloadClick();" class="icon-btn apk-btn" title="Скачать обновлённый APK" aria-label="Скачать обновлённый APK"><svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span class="text-[7px] sm:text-[8px] font-black leading-none tracking-wide -mt-0.5">APK</span></a>
         <button id="calendarBtn" onclick="openCalendarModal()" class="icon-btn" title="Календарь" aria-label="Календарь"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></button>
         <button id="geoNotifyBtn" onclick="openGeoModal()" class="icon-btn" title="Уведомления у гипермаркетов" aria-label="Уведомления у гипермаркетов"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></button>
@@ -2467,7 +2467,11 @@ window.onApkDownloadClick = function() {
   if (typeof showToast === 'function') showToast('⬇️ Скачиваем обновлённый APK…');
 };
 let deferredInstallPrompt = null; let waitingWorker = null; let updateActivated = false;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; const b = document.getElementById('installPwaBtn'); if (b) b.classList.remove('hidden'); });
+const isNativeShell = !!(window.AndroidGeofence || window.AndroidVoice || (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()));
+window.isNativeShell = isNativeShell;
+const hideInstallPwaBtn = () => { const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); };
+if (isNativeShell) hideInstallPwaBtn();
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; if (isNativeShell || window.matchMedia('(display-mode: standalone)').matches) return; const b = document.getElementById('installPwaBtn'); if (b) b.classList.remove('hidden'); });
 window.installPwa = function() { if (!deferredInstallPrompt) { showToast("Откройте меню Chrome → «Добавить на главный экран»"); return; } playTickSound(); deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.then((c) => { if (c.outcome === 'accepted') showToast("✅ Приложение установлено!"); deferredInstallPrompt = null; const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); }); };
 window.addEventListener('appinstalled', () => { const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); showToast("🎉 Приложение на главном экране!"); });
 if (window.matchMedia('(display-mode: standalone)').matches) { const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); }
