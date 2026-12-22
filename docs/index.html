@@ -43,55 +43,273 @@
   })();
 </script>
 <style>
-:root { --truck-light-opacity: 0; --truck-body-brightness: 1; --glass-bg: rgba(255,255,255,0.85); --glass-border: rgba(255,255,255,0.6); }
-.dark { --glass-bg: rgba(24, 24, 27, 0.85); --glass-border: rgba(255,255,255,0.08); }
-
-body { background-color: #f4f4f6; color: #1f2937; font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; width: 100%; overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom); transition: background-color 0.4s ease, color 0.4s ease; }
-.dark body { background-color: #0f1115; color: #e4e4e7; }
-
-.glass-panel { 
-  background: var(--glass-bg); 
-  backdrop-filter: blur(24px); 
-  -webkit-backdrop-filter: blur(24px); 
-  border: 1px solid var(--glass-border); 
-  box-shadow: 0 10px 40px -10px rgba(0,0,0,0.1); 
-  transition: all 0.3s ease;
+:root {
+  --truck-light-opacity: 0; --truck-body-brightness: 1;
+  --bg: #eef2f7; --bg-2: #e7ecf4;
+  --surface: #ffffff; --surface-soft: rgba(255,255,255,.7); --surface-2: rgba(255,255,255,.5);
+  --border: rgba(15,23,42,.08); --border-strong: rgba(15,23,42,.14);
+  --text: #0f172a; --muted: #64748b;
+  --brand: #004182; --brand-dark: #002B5E; --accent: #FDCB05; --indigo: #4f46e5;
+  --shadow-xs: 0 1px 2px rgba(15,23,42,.06);
+  --shadow-sm: 0 1px 2px rgba(15,23,42,.05), 0 10px 24px -14px rgba(15,23,42,.16);
+  --shadow-md: 0 1px 2px rgba(15,23,42,.05), 0 18px 38px -18px rgba(15,23,42,.22);
+  --shadow-lg: 0 2px 6px rgba(15,23,42,.06), 0 32px 70px -28px rgba(15,23,42,.32);
+  --glass-bg: rgba(255,255,255,.82); --glass-border: rgba(255,255,255,.65);
+  --radius: 22px;
 }
-.dark .glass-panel { box-shadow: 0 10px 40px -10px rgba(0,0,0,0.5); }
+.dark {
+  --truck-light-opacity: 0; --truck-body-brightness: 1;
+  --bg: #070c16; --bg-2: #0b1324;
+  --surface: #111a2c; --surface-soft: rgba(17,26,44,.74); --surface-2: rgba(255,255,255,.045);
+  --border: rgba(255,255,255,.07); --border-strong: rgba(255,255,255,.13);
+  --text: #e5e7eb; --muted: #94a3b8;
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.4);
+  --shadow-sm: inset 0 1px 0 rgba(255,255,255,.04), 0 12px 26px -16px rgba(0,0,0,.72);
+  --shadow-md: inset 0 1px 0 rgba(255,255,255,.05), 0 20px 44px -20px rgba(0,0,0,.78);
+  --shadow-lg: inset 0 1px 0 rgba(255,255,255,.05), 0 30px 70px -24px rgba(0,0,0,.85);
+  --glass-bg: rgba(13,20,35,.86); --glass-border: rgba(255,255,255,.08);
+}
+html { background: var(--bg); }
+body {
+  background:
+    radial-gradient(1200px 600px at 0% -10%, rgba(0,65,130,.14), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(253,203,5,.13), transparent 55%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(79,70,229,.10), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  background-attachment: fixed;
+  color: var(--text); font-family: 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; width: 100%; overflow-x: hidden; padding-bottom: env(safe-area-inset-bottom); transition: background-color 0.4s ease, color 0.4s ease;
+}
+.dark body {
+  background:
+    radial-gradient(1200px 640px at 0% -10%, rgba(37,99,235,.20), transparent 62%),
+    radial-gradient(900px 500px at 100% 0%, rgba(250,204,21,.08), transparent 55%),
+    radial-gradient(1000px 760px at 50% 115%, rgba(99,102,241,.16), transparent 60%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg-2) 100%);
+  background-attachment: fixed; color: var(--text);
+}
+.ambient-bg { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.ambient-bg::after { content: ''; position: absolute; inset: 0; opacity: .035; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E"); }
+.dark .ambient-bg::after { opacity: .07; }
+.ambient-orb { position: absolute; border-radius: 50%; filter: blur(75px); opacity: .55; will-change: transform; }
+.ambient-orb.o1 { width: 440px; height: 440px; left: -150px; top: -140px; background: radial-gradient(circle, rgba(0,88,170,.5), transparent 65%); }
+.ambient-orb.o2 { width: 360px; height: 360px; right: -130px; top: 20%; background: radial-gradient(circle, rgba(253,203,5,.4), transparent 65%); }
+.ambient-orb.o3 { width: 500px; height: 500px; left: 22%; bottom: -280px; background: radial-gradient(circle, rgba(99,102,241,.32), transparent 65%); }
+.dark .ambient-orb.o1 { background: radial-gradient(circle, rgba(37,99,235,.42), transparent 65%); opacity: .7; }
+.dark .ambient-orb.o2 { background: radial-gradient(circle, rgba(250,204,21,.2), transparent 65%); opacity: .5; }
+.dark .ambient-orb.o3 { background: radial-gradient(circle, rgba(129,140,248,.32), transparent 65%); opacity: .62; }
 
-.glass-header { padding-top: max(1rem, env(safe-area-inset-top)); position: sticky; top: 0; z-index: 50; border-radius: 0 0 32px 32px; transition: all 0.3s ease; }
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(26px) saturate(1.4);
+  -webkit-backdrop-filter: blur(26px) saturate(1.4);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  transition: box-shadow 0.3s ease, background 0.3s ease, border-color 0.3s ease;
+}
+.dark .glass-panel { box-shadow: var(--shadow-lg); }
+
+.glass-header { padding-top: max(0.85rem, env(safe-area-inset-top)); position: relative; z-index: 50; border-radius: 0 0 28px 28px; border: 0; border-bottom: 1px solid rgba(15,23,42,.07); background: linear-gradient(180deg, rgba(255,255,255,.94) 0%, rgba(255,255,255,.8) 100%); backdrop-filter: blur(24px) saturate(1.5); -webkit-backdrop-filter: blur(24px) saturate(1.5); box-shadow: 0 18px 44px -28px rgba(2,32,94,.38); transition: box-shadow 0.3s ease, background 0.3s ease; }
+.dark .glass-header { background: linear-gradient(180deg, rgba(7,12,22,.94) 0%, rgba(10,17,32,.84) 100%); border-bottom: 1px solid rgba(255,255,255,.06); box-shadow: 0 20px 50px -28px rgba(0,0,0,.9); }
+.glass-header.is-scrolled { box-shadow: 0 24px 55px -24px rgba(2,32,94,.5); }
+.dark .glass-header.is-scrolled { box-shadow: 0 24px 60px -22px rgba(0,0,0,.95); }
 @media (max-height: 550px) { .glass-header { position: relative; border-radius: 0; } }
 
 @keyframes slideUpFade { 0% { opacity: 0; transform: translateY(20px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
 .animate-reveal { animation: slideUpFade 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
 .tactile-btn { transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, box-shadow 0.2s ease; }
-.tactile-btn:active { transform: scale(0.94); opacity: 0.9; }
+.tactile-btn:active { transform: scale(0.95); opacity: 0.92; }
 
-.volume-card {
-  background: #ffffff;
-  border: 1px solid rgba(0,0,0,0.05);
-  box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.01);
-  border-radius: 20px;
-  transition: all 0.3s cubic-bezier(0.16,1,0.3,1);
-  position: relative;
+/* ===== ЕДИНАЯ СИСТЕМА: КНОПКИ-ИКОНКИ ===== */
+.icon-btn {
+  display: inline-flex; align-items: center; justify-content: center; position: relative;
+  width: 36px; height: 36px; border-radius: 12px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid var(--border);
+  color: #475569;
+  box-shadow: var(--shadow-xs);
+  transition: transform .18s cubic-bezier(.16,1,.3,1), background .2s ease, color .2s ease, box-shadow .2s ease, border-color .2s ease;
+  flex-shrink: 0;
 }
-.volume-card:hover { transform: translateY(-3px); box-shadow: 0 20px 30px -10px rgba(0,0,0,0.1), 0 10px 15px -5px rgba(0,0,0,0.04); }
-.dark .volume-card { background: #1c1c1f; border-color: rgba(255,255,255,0.05); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.4); }
-.dark .volume-card:hover { box-shadow: 0 20px 30px -10px rgba(0,0,0,0.6); }
+.dark .icon-btn { background: rgba(255,255,255,.05); border-color: var(--border); color: #cbd5e1; box-shadow: none; }
+.icon-btn:hover { background: #fff; color: var(--brand); border-color: var(--border-strong); transform: translateY(-1px); box-shadow: 0 10px 20px -12px rgba(2,32,94,.45); }
+.dark .icon-btn:hover { background: rgba(255,255,255,.1); color: #fff; }
+.icon-btn.hidden { display: none !important; }
+.icon-btn.apk-btn { background: linear-gradient(135deg, #004182 0%, #002B5E 100%); color: #fff; border-color: rgba(255,255,255,.14); box-shadow: 0 10px 20px -12px rgba(2,32,94,.8); flex-direction: column; gap: 0; }
+.icon-btn.apk-btn:hover { background: linear-gradient(135deg, #0056a8 0%, #003a73 100%); color: #fff; }
+.icon-btn.install-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #fff; border-color: transparent; box-shadow: 0 10px 20px -12px rgba(5,150,105,.7); }
+.icon-btn.install-btn:hover { background: linear-gradient(135deg, #34d399 0%, #10b981 100%); color: #fff; }
+.icon-btn.tool-btn { width: 44px; height: 44px; border-radius: 15px; }
+.icon-btn.tool-home { color: #4f46e5; }
+.icon-btn.tool-nearest { color: #059669; }
+.icon-btn.tool-voice { color: var(--brand); }
+.icon-btn.nearest-on { color: #fff; background: linear-gradient(135deg, #10b981, #059669); border-color: transparent; box-shadow: 0 10px 20px -12px rgba(5,150,105,.75); }
+.icon-btn.nearest-on:hover { color: #fff; background: linear-gradient(135deg, #34d399, #10b981); }
+.icon-btn.nearest-on.radar-active { color: #10b981 !important; background: rgba(16,185,129,.12); border-color: #10b981 !important; }
+.dark .icon-btn.tool-home { color: #a5b4fc; }
+.dark .icon-btn.tool-nearest { color: #6ee7b7; }
+.dark .icon-btn.tool-voice { color: #93c5fd; }
+.icon-btn.text-amber-500, .dark .icon-btn.text-amber-500 { color: #f59e0b; }
+@media (max-width: 380px) { .icon-btn { width: 32px; height: 32px; border-radius: 11px; } .icon-btn.tool-btn { width: 44px; height: 44px; border-radius: 15px; } }
 
-.border-brand-lenta { border-left: 6px solid #FDCB05; }
-.border-brand-monetka { border-left: 6px solid #f97316; }
-.border-brand-okey { border-left: 6px solid #dc2626; }
-.border-brand-moll { border-left: 6px solid #9333ea; }
-.border-type-servis { border-left: 6px solid #8b5cf6; }
-.border-type-stoyanka { border-left: 6px solid #3b82f6; }
-.border-type-shinоmontazh { border-left: 6px solid #10b981; }
-.border-type-kafe { border-left: 6px solid #f97316; }
-.border-type-avtomoyka { border-left: 6px solid #0ea5e9; }
+/* ===== HERO-СВОДКА ===== */
+.hero-card {
+  position: relative; overflow: hidden; cursor: pointer; border-radius: 26px; padding: 18px 18px 16px; color: #fff;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(253,203,5,.28) 0%, transparent 46%),
+    radial-gradient(90% 120% at 0% 100%, rgba(56,189,248,.22) 0%, transparent 50%),
+    linear-gradient(135deg, #002B5E 0%, #004182 48%, #0a2a5e 100%);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 2px 4px rgba(2,20,50,.2), 0 26px 50px -24px rgba(0,43,94,.65);
+  transition: transform .25s cubic-bezier(.16,1,.3,1), box-shadow .25s ease;
+  isolation: isolate;
+}
+.hero-card::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.13) 45%, transparent 60%); transform: translateX(-60%); transition: transform .9s cubic-bezier(.16,1,.3,1); }
+.hero-card:hover::before { transform: translateX(60%); }
+.hero-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(2,20,50,.2), 0 32px 60px -24px rgba(0,43,94,.75); }
+.hero-card:active { transform: scale(.992); }
+.hero-card::after { content: ''; position: absolute; right: -44px; top: -64px; width: 190px; height: 190px; border-radius: 50%; border: 34px solid rgba(255,255,255,.045); pointer-events: none; }
+.hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.hero-kicker { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(253,203,5,.95); }
+.hero-title { font-family: 'Manrope', 'Inter', sans-serif; font-weight: 800; font-size: clamp(17px, 4.6vw, 22px); line-height: 1.18; margin-top: 4px; color: #fff; letter-spacing: -.01em; }
+.hero-sub { margin-top: 5px; font-size: 11px; line-height: 1.35; color: rgba(226,238,255,.72); font-weight: 500; }
+.hero-emblem { width: 42px; height: 42px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.16); color: #FDCB05; flex-shrink: 0; backdrop-filter: blur(6px); }
+.hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 14px; }
+.hero-stat { background: rgba(255,255,255,.075); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; padding: 8px 9px; min-width: 0; backdrop-filter: blur(4px); }
+.hero-stat-label { display: block; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: rgba(214,229,255,.62); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-stat-value { display: block; margin-top: 2px; font-family: 'Manrope', 'Inter', sans-serif; font-weight: 800; font-size: clamp(12px, 3.5vw, 15px); color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-stat-hint { display: block; margin-top: 1px; font-size: 9px; font-weight: 500; color: rgba(214,229,255,.58); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hero-progress { margin-top: 12px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.13); overflow: hidden; }
+.hero-progress > div { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #FDCB05, #ffe98a); transition: width .5s cubic-bezier(.16,1,.3,1); }
+.hero-progress.over > div { background: linear-gradient(90deg, #fb7185, #f43f5e); }
+.hero-progress.done > div { background: linear-gradient(90deg, #34d399, #6ee7b7); }
+@media (max-width: 380px) { .hero-card { padding: 15px 14px 13px; border-radius: 22px; } .hero-stat { padding: 7px 7px; } .hero-stat-label { font-size: 8px; letter-spacing: .03em; } .hero-stat-hint { font-size: 8px; } }
+
+/* ===== КАРТОЧКИ ===== */
+.volume-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  border-radius: 24px;
+  transition: transform 0.3s cubic-bezier(0.16,1,0.3,1), box-shadow 0.3s ease, border-color 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+.volume-card::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.9), transparent); opacity: .65; pointer-events: none; }
+.dark .volume-card::before { background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent); }
+.volume-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-md); border-top-color: var(--border-strong); border-right-color: var(--border-strong); border-bottom-color: var(--border-strong); }
+.dark .volume-card { background: var(--surface); border-color: var(--border); box-shadow: var(--shadow-sm); }
+.dark .volume-card:hover { box-shadow: var(--shadow-md); }
+.store-card { will-change: transform; }
+
+.border-brand-lenta { border-left: 4px solid #FDCB05; }
+.border-brand-monetka { border-left: 4px solid #f97316; }
+.border-brand-okey { border-left: 4px solid #dc2626; }
+.border-brand-moll { border-left: 4px solid #9333ea; }
+.border-type-servis { border-left: 4px solid #8b5cf6; }
+.border-type-stoyanka { border-left: 4px solid #3b82f6; }
+.border-type-shinоmontazh { border-left: 4px solid #10b981; }
+.border-type-kafe { border-left: 4px solid #f97316; }
+.border-type-avtomoyka { border-left: 4px solid #0ea5e9; }
+
+.card-primary-btn {
+  background: linear-gradient(135deg, #004182 0%, #002B5E 60%, #0b1e3d 100%); color: #fff;
+  border: 1px solid rgba(255,255,255,.12);
+  box-shadow: 0 10px 22px -12px rgba(0,43,94,.75), inset 0 1px 0 rgba(255,255,255,.16);
+  transition: transform .18s ease, box-shadow .2s ease, filter .2s ease;
+}
+.card-primary-btn:hover { filter: brightness(1.09); transform: translateY(-1px); box-shadow: 0 14px 26px -12px rgba(0,43,94,.8); }
+.card-primary-btn:active { transform: scale(.98); }
+.dark .card-primary-btn { background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 55%, #172554 100%); box-shadow: 0 10px 24px -12px rgba(37,99,235,.6), inset 0 1px 0 rgba(255,255,255,.14); }
+.card-action-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  padding: 8px 4px; border-radius: 12px; font-size: 10px; font-weight: 700; line-height: 1.1;
+  background: rgba(15,23,42,.045); color: #475569; border: 1px solid transparent;
+  transition: background .2s ease, color .2s ease, transform .15s ease, border-color .2s ease;
+  min-width: 0; white-space: nowrap;
+}
+.dark .card-action-btn { background: rgba(255,255,255,.055); color: #cbd5e1; }
+.card-action-btn:hover { background: #fff; border-color: var(--border-strong); transform: translateY(-1px); }
+.dark .card-action-btn:hover { background: rgba(255,255,255,.1); }
+.card-action-btn:active { transform: scale(.96); }
+.card-action-emerald { color: #047857; background: rgba(16,185,129,.1); }
+.dark .card-action-emerald { color: #6ee7b7; background: rgba(16,185,129,.13); }
+.card-action-blue { color: #1d4ed8; background: rgba(37,99,235,.09); }
+.dark .card-action-blue { color: #93c5fd; background: rgba(59,130,246,.14); }
+.card-action-orange { color: #c2410c; background: rgba(249,115,22,.1); }
+.dark .card-action-orange { color: #fdba74; background: rgba(249,115,22,.14); }
+.card-action-btn.card-wide { width: 100%; padding: 10px 12px; font-size: 11px; }
+.filter-chip { padding: 7px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; background: rgba(255,255,255,.72); color: #475569; border: 1px solid var(--border); white-space: nowrap; transition: all .2s ease; box-shadow: var(--shadow-xs); }
+.dark .filter-chip { background: rgba(255,255,255,.05); color: #cbd5e1; box-shadow: none; }
+.filter-chip.active { background: linear-gradient(135deg, #004182, #002B5E); color: #fff; border-color: transparent; box-shadow: 0 8px 18px -10px rgba(2,32,94,.7); }
+.filter-chip.fav.active { background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 8px 18px -10px rgba(217,119,6,.6); }
+.filter-chip.add { background: linear-gradient(135deg, #059669, #047857); color: #fff; border-color: transparent; margin-left: auto; box-shadow: 0 8px 18px -10px rgba(5,150,105,.6); }
+.empty-state { background: var(--surface-soft); border: 1px dashed var(--border-strong); border-radius: 26px; backdrop-filter: blur(12px); }
+.search-box, #searchInput.search-box { border-radius: 18px; background: rgba(255,255,255,.84); border: 1px solid rgba(255,255,255,.7); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 4px 14px -10px rgba(2,32,94,.35); transition: border-color .2s ease, box-shadow .2s ease, background .2s ease; }
+.dark .search-box, .dark #searchInput.search-box { background: rgba(255,255,255,.05); border-color: rgba(255,255,255,.09); box-shadow: inset 0 1px 0 rgba(255,255,255,.04); }
+.search-box:focus, #searchInput.search-box:focus { background: #fff; border-color: rgba(79,70,229,.45); box-shadow: 0 0 0 4px rgba(79,70,229,.12), 0 10px 24px -16px rgba(2,32,94,.4); outline: none; }
+.dark .search-box:focus, .dark #searchInput.search-box:focus { background: rgba(10,16,30,.78); border-color: rgba(129,140,248,.45); box-shadow: 0 0 0 4px rgba(99,102,241,.16); }
+.control-panel { border-radius: 24px; background: linear-gradient(135deg, rgba(255,255,255,.74), rgba(255,255,255,.42)); border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 10px 26px -18px rgba(2,32,94,.35); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.dark .control-panel { background: linear-gradient(135deg, rgba(30,41,59,.55), rgba(15,23,42,.35)); border-color: rgba(255,255,255,.07); box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 12px 28px -18px rgba(0,0,0,.7); }
+.sheet-handle { display: none; width: 40px; height: 4px; border-radius: 99px; background: rgba(100,116,139,.35); margin: 9px auto 2px; flex-shrink: 0; }
+.dark .sheet-handle { background: rgba(255,255,255,.18); }
+@media (max-width: 639px) { .sheet-handle { display: block; } }
+.cal-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; border-radius: 12px; font-size: 10px; font-weight: 700; background: rgba(255,255,255,.72); color: #334155; border: 1px solid var(--border); box-shadow: var(--shadow-xs); transition: transform .15s ease, background .2s ease, box-shadow .2s ease; }
+.cal-btn:hover { background: #fff; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.cal-btn:active { transform: scale(.96); }
+.dark .cal-btn { background: rgba(255,255,255,.05); color: #e2e8f0; box-shadow: none; }
+.dark .cal-btn:hover { background: rgba(255,255,255,.1); }
+.cal-btn-primary { background: linear-gradient(135deg, #004182, #002B5E); color: #fff; border-color: transparent; box-shadow: 0 8px 16px -8px rgba(2,32,94,.6); }
+.cal-btn-primary:hover { background: linear-gradient(135deg, #0056a8, #003a73); color: #fff; }
+.dark .cal-btn-primary { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff; }
+.geo-alert-card { background: radial-gradient(120% 140% at 100% 0%, rgba(253,203,5,.22), transparent 45%), linear-gradient(135deg, #0b2a5b 0%, #173a8a 55%, #312e81 100%); box-shadow: 0 24px 60px -20px rgba(2,20,60,.8), inset 0 1px 0 rgba(255,255,255,.14); }
+#selectedDayShifts, #calendarAllTimeTotal, #heroCard { font-variant-numeric: tabular-nums; }
+button:focus-visible, a:focus-visible, [role="button"]:focus-visible { outline: 2px solid rgba(79,70,229,.55); outline-offset: 2px; }
+
+/* ===== КАРТОЧКИ: МЕЛКИЕ ЭЛЕМЕНТЫ ===== */
+.card-close-btn { position: absolute; top: 14px; right: 14px; z-index: 10; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: rgba(15,23,42,.045); color: #94a3b8; transition: background .2s ease, color .2s ease, transform .15s ease; }
+.card-close-btn:hover { background: rgba(239,68,68,.1); color: #ef4444; }
+.card-close-btn:active { transform: scale(.94); }
+.dark .card-close-btn { background: rgba(255,255,255,.06); color: #94a3b8; }
+.dark .card-close-btn:hover { background: rgba(239,68,68,.16); color: #f87171; }
+.fav-btn { width: 30px; height: 30px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: rgba(15,23,42,.045); color: #94a3b8; transition: background .2s ease, color .2s ease, transform .15s ease; }
+.fav-btn:hover { color: #f59e0b; background: rgba(245,158,11,.1); }
+.fav-btn:active { transform: scale(.92); }
+.fav-btn.active { color: #f59e0b; background: rgba(245,158,11,.15); }
+.dark .fav-btn { background: rgba(255,255,255,.06); color: #94a3b8; }
+.dark .fav-btn.active { color: #fbbf24; background: rgba(245,158,11,.18); }
+.city-chip { font-size: 11px; font-weight: 800; color: var(--brand); background: rgba(0,65,130,.08); padding: 4px 10px; border-radius: 9px; border: 1px solid rgba(0,65,130,.12); white-space: nowrap; }
+.dark .city-chip { color: #93c5fd; background: rgba(59,130,246,.14); border-color: rgba(96,165,250,.2); }
+.info-label { font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #94a3b8; }
+.card-action-btn { min-height: 34px; }
+.card-action-btn svg { flex-shrink: 0; }
+.logo-badge { box-shadow: 0 8px 20px -8px rgba(0,43,94,.65), inset 0 0 0 1px rgba(255,255,255,.55); }
+
+/* ===== BOTTOM-SHEET МОДАЛКИ НА МОБИЛЬНЫХ ===== */
+@media (max-width: 639px) {
+  #navModal, #contactsModal, #monetkaModal, #mechanicModal, #timePickerModal, #customTaskModal, #addTechModal, #importConfirmModal { align-items: flex-end; padding: 0; }
+  #navModal > div, #contactsModal > div, #monetkaModal > div, #mechanicModal > div, #timePickerModal > div, #customTaskModal > div, #addTechModal > div, #importConfirmModal > div {
+    width: 100%; max-width: 100%; border-radius: 28px 28px 0 0;
+    padding-bottom: max(1.4rem, env(safe-area-inset-bottom));
+    max-height: 92vh; overflow-y: auto;
+  }
+  #geoModal > div .sheet-handle, #storePickerModal > div .sheet-handle, #techPickerModal > div .sheet-handle { display: block; }
+}
+
+/* ===== СЦЕНА: ОБЛАКА, ВИНЬЕТКА, TILT ===== */
+.scenic-frame { position: relative; border-radius: 26px; padding: 3px; background: linear-gradient(160deg, rgba(255,255,255,.95), rgba(255,255,255,.4)); box-shadow: 0 28px 60px -34px rgba(2,32,94,.55), 0 2px 6px rgba(15,23,42,.06); }
+.dark .scenic-frame { background: linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.03)); box-shadow: 0 30px 70px -34px rgba(0,0,0,.9); }
+.scenic-bg { background-color: #0f1115; overflow: hidden; position: relative; height: 140px; width: 100%; border-radius: 23px; perspective: 700px; box-shadow: inset 0 4px 20px rgba(0,0,0,.35); isolation: isolate; }
+#scenicTilt { position: absolute; inset: -8px; z-index: 1; will-change: transform; transform-origin: 50% 60%; transition: transform .45s cubic-bezier(.16,1,.3,1); pointer-events: none; }
+.scenic-clouds { position: absolute; top: 0; left: -200px; width: 3600px; height: 100%; z-index: 5; pointer-events: none; background-repeat: repeat-x; background-position: 0 22%; background-size: 900px 64px; opacity: .85; will-change: transform; }
+.scenic-clouds.c1 { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='64' viewBox='0 0 900 64'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='88' cy='44' r='14'/%3E%3Ccircle cx='112' cy='33' r='21'/%3E%3Ccircle cx='140' cy='38' r='17'/%3E%3Ccircle cx='162' cy='46' r='12'/%3E%3Crect x='74' y='40' width='100' height='16' rx='8'/%3E%3Ccircle cx='504' cy='52' r='13'/%3E%3Ccircle cx='530' cy='42' r='20'/%3E%3Ccircle cx='560' cy='46' r='16'/%3E%3Ccircle cx='584' cy='54' r='11'/%3E%3Crect x='491' y='48' width='105' height='16' rx='8'/%3E%3C/g%3E%3C/svg%3E"); animation: cloudDrift 85s linear infinite; opacity: .62; }
+.scenic-clouds.c2 { background-size: 1300px 84px; background-position: 0 8%; opacity: .34; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1300' height='84' viewBox='0 0 1300 84'%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='150' cy='48' r='18'/%3E%3Ccircle cx='186' cy='34' r='26'/%3E%3Ccircle cx='224' cy='42' r='20'/%3E%3Ccircle cx='254' cy='52' r='14'/%3E%3Crect x='132' y='44' width='136' height='20' rx='10'/%3E%3Ccircle cx='800' cy='62' r='15'/%3E%3Ccircle cx='836' cy='48' r='24'/%3E%3Ccircle cx='874' cy='54' r='19'/%3E%3Ccircle cx='904' cy='64' r='13'/%3E%3Crect x='785' y='56' width='132' height='20' rx='10'/%3E%3C/g%3E%3C/svg%3E"); animation: cloudDrift2 130s linear infinite; }
+@keyframes cloudDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-900px, 0, 0); } }
+@keyframes cloudDrift2 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-1300px, 0, 0); } }
+.scenic-vignette { position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; background: linear-gradient(180deg, rgba(2,12,30,.14) 0%, transparent 26%, transparent 66%, rgba(2,12,30,.42) 100%); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+@media (prefers-reduced-motion: reduce) { .scenic-clouds { animation: none !important; } #scenicTilt { transition: none !important; } }
 
 .record-spin { animation: recordSpin 4s linear infinite; }
 @keyframes recordSpin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-.scenic-bg { background-color: #0f1115; overflow: hidden; position: relative; height: 140px; width: 100%; border-radius: 24px; box-shadow: inset 0 4px 20px rgba(0,0,0,0.5); }
 .sky-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transition: opacity 0.2s ease-out; }
 .sky-day { background: linear-gradient(to bottom, #38bdf8 0%, #bae6fd 100%); opacity: 1; z-index: 1; }
 .sky-sunset { background: linear-gradient(to bottom, #f97316 0%, #fde047 100%); opacity: 0; z-index: 2; }
@@ -319,6 +537,8 @@ html:has(#ny-splash) { overflow: hidden; }
 </head>
 <body class="relative flex flex-col min-h-screen antialiased">
 
+<div class="ambient-bg" aria-hidden="true"><div class="ambient-orb o1"></div><div class="ambient-orb o2"></div><div class="ambient-orb o3"></div></div>
+
 <!-- ===================== ЗАСТАВКА ПРИ ЗАПУСКЕ (исчезает сама; тап — пропустить) ===================== -->
 <div id="ny-splash" role="presentation" aria-hidden="true">
   <div class="ny-splash-bg"></div>
@@ -392,6 +612,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Навигация -->
 <div id="navModal" class="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4 transition-opacity">
   <div class="rounded-[32px] p-8 max-w-sm w-full text-center relative animate-reveal glass-panel shadow-2xl">
+    <div class="sheet-handle"></div>
     <button onclick="closeNavModal();" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 hover:bg-gray-200/50 dark:hover:bg-white/10 p-2.5 rounded-full tactile-btn transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-xl font-display font-extrabold text-lentaDark dark:text-white mb-1">Маршрут</h3>
     <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 font-medium">Выберите навигатор</p>
@@ -406,6 +627,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Контакты -->
 <div id="contactsModal" class="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
   <div class="rounded-[32px] p-6 max-w-sm w-full text-center relative animate-reveal glass-panel shadow-2xl max-h-[90vh] overflow-y-auto hide-scrollbar">
+    <div class="sheet-handle"></div>
     <button onclick="closeContactsModal();" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2.5 rounded-full tactile-btn z-10"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-xl font-display font-extrabold text-lentaDark dark:text-white mb-1 uppercase mt-2">Контакты</h3>
     <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 font-medium">Кому звоним?</p>
@@ -421,6 +643,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Инструкция Монетка -->
 <div id="monetkaModal" class="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
   <div class="rounded-[32px] p-6 max-w-md w-full relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="sheet-handle"></div>
     <button onclick="closeMonetkaModal();" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2.5 rounded-full tactile-btn z-10"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-lg font-display font-extrabold text-lentaDark dark:text-white mb-2 uppercase pr-8 mt-1">Инструкция РЦ Монетка</h3>
     <div class="overflow-y-auto pr-2 pb-2 space-y-4 text-sm">
@@ -438,6 +661,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Инструктаж механика -->
 <div id="mechanicModal" class="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
   <div class="rounded-[32px] p-6 max-w-md w-full relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[90vh]">
+    <div class="sheet-handle"></div>
     <button onclick="closeMechanicModal();" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2.5 rounded-full tactile-btn z-10"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-lg font-display font-extrabold text-lentaDark dark:text-white mb-2 uppercase pr-8 mt-1">Инструктаж от механика</h3>
     <div class="overflow-y-auto pr-2 pb-2 space-y-4 text-sm">
@@ -452,7 +676,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <div id="calendarModal" class="fixed inset-0 z-[100] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-3 sm:p-5">
   <div class="rounded-[32px] p-2.5 sm:p-7 w-full max-w-sm relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[92vh] overflow-y-auto hide-scrollbar">
     <button onclick="closeCalendarModal();" class="absolute top-3 right-3 sm:top-5 sm:right-5 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2 sm:p-2.5 rounded-full tactile-btn z-10"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-    <h3 class="text-base sm:text-lg font-display font-extrabold text-purple-600 dark:text-purple-400 mb-1.5 uppercase pr-8 mt-1 flex items-center gap-2 flex-wrap"><span>📅 Мои смены</span><div id="calendarAllTimeTotal" onclick="showAllTimeTotals()" role="button" class="ml-auto normal-case text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-1 rounded-lg whitespace-nowrap hidden cursor-pointer tactile-btn" title="Общая стоимость по всем рейсам и всем дням">💰 Всего ≈ 0 ₽</div></h3>
+    <h3 class="text-base sm:text-lg font-display font-extrabold text-lentaDark dark:text-white mb-1.5 uppercase pr-8 mt-1 flex items-center gap-2 flex-wrap"><span class="inline-flex items-center gap-1.5"><svg class="w-4 h-4 sm:w-[18px] sm:h-[18px] text-lentaBlue dark:text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Мои смены</span><div id="calendarAllTimeTotal" onclick="showAllTimeTotals()" role="button" class="ml-auto normal-case text-[10px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/25 px-2 py-1 rounded-lg whitespace-nowrap hidden cursor-pointer tactile-btn" title="Общая стоимость по всем рейсам и всем дням">💰 Всего ≈ 0 ₽</div></h3>
     <div class="flex justify-between items-center mb-1.5 bg-white/50 dark:bg-black/20 p-1 rounded-2xl border border-white/20 dark:border-white/5 shadow-sm">
       <button onclick="changeMonth(-1)" class="w-7 h-7 flex items-center justify-center bg-white dark:bg-zinc-800 rounded-full shadow-sm text-gray-600 dark:text-gray-300 tactile-btn hover:bg-gray-50 dark:hover:bg-zinc-700">◀</button>
       <div id="calendarMonthYear" class="font-display font-bold text-gray-800 dark:text-white capitalize text-xs sm:text-sm truncate px-2">Октябрь 2026</div>
@@ -473,12 +697,12 @@ html:has(#ny-splash) { overflow: hidden; }
       <div id="selectedDayShifts" class="flex-1 min-h-0 overflow-y-auto hide-scrollbar space-y-2 pr-1"><div class="text-center text-gray-400 text-xs mt-4 font-medium">В этот день смен нет</div></div>
     </div>
     <div class="grid grid-cols-3 gap-1.5 shrink-0">
-      <button onclick="openStorePicker()" class="flex flex-col items-center justify-center py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">➕</span>ТК</button>
-      <button onclick="openTechPicker()" class="flex flex-col items-center justify-center py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">🔧</span>Сервис</button>
-      <button onclick="openCustomTaskModal()" class="flex flex-col items-center justify-center py-2 bg-teal-500 hover:bg-teal-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">➕</span>Точка</button>
-      <button onclick="exportMonthReport()" class="flex flex-col items-center justify-center py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md transition-all hover:shadow-lg hover:-translate-y-0.5"><span class="text-base mb-0.5">📥</span>Отчёт</button>
-      <button onclick="exportCalendarBackup()" class="flex flex-col items-center justify-center py-2 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-base mb-0.5">💾</span>Бэкап</button>
-      <button onclick="importCalendarBackup()" class="flex flex-col items-center justify-center py-2 bg-white/50 dark:bg-white/5 hover:bg-white/80 dark:hover:bg-white/10 text-gray-700 dark:text-gray-200 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-base mb-0.5">📂</span>Загрузить</button>
+      <button onclick="openStorePicker()" class="flex flex-col items-center justify-center py-2 bg-gradient-to-br from-[#004182] to-[#002B5E] text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md shadow-blue-900/25 transition-all hover:-translate-y-0.5"><span class="text-sm mb-0.5 leading-none">➕</span>ТК</button>
+      <button onclick="openTechPicker()" class="flex flex-col items-center justify-center py-2 bg-orange-500/10 dark:bg-orange-400/10 text-orange-700 dark:text-orange-300 border border-orange-500/20 rounded-xl text-[10px] font-bold tactile-btn transition-all hover:-translate-y-0.5"><span class="text-sm mb-0.5 leading-none">🔧</span>Сервис</button>
+      <button onclick="openCustomTaskModal()" class="flex flex-col items-center justify-center py-2 bg-teal-500/10 dark:bg-teal-400/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 rounded-xl text-[10px] font-bold tactile-btn transition-all hover:-translate-y-0.5"><span class="text-sm mb-0.5 leading-none">➕</span>Точка</button>
+      <button onclick="exportMonthReport()" class="flex flex-col items-center justify-center py-2 bg-indigo-500/10 dark:bg-indigo-400/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20 rounded-xl text-[10px] font-bold tactile-btn transition-all hover:-translate-y-0.5"><span class="text-sm mb-0.5 leading-none">📥</span>Отчёт</button>
+      <button onclick="exportCalendarBackup()" class="flex flex-col items-center justify-center py-2 bg-slate-500/5 dark:bg-white/5 hover:bg-slate-500/10 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 border border-black/5 dark:border-white/5 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-sm mb-0.5 leading-none">💾</span>Бэкап</button>
+      <button onclick="importCalendarBackup()" class="flex flex-col items-center justify-center py-2 bg-slate-500/5 dark:bg-white/5 hover:bg-slate-500/10 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 border border-black/5 dark:border-white/5 rounded-xl text-[10px] font-bold tactile-btn transition-colors"><span class="text-sm mb-0.5 leading-none">📂</span>Загрузить</button>
     </div>
   </div>
 </div>
@@ -486,6 +710,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Уведомления у гипермаркетов -->
 <div id="geoModal" class="fixed inset-0 z-[110] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-end justify-center sm:items-center p-0 sm:p-4" onclick="if(event.target===this) closeGeoModal();">
   <div class="rounded-t-[32px] sm:rounded-[32px] p-5 sm:p-6 w-full max-w-sm relative animate-slide-up sm:animate-reveal glass-panel shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto hide-scrollbar">
+    <div class="sheet-handle"></div>
     <button onclick="closeGeoModal();" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2.5 rounded-full tactile-btn" aria-label="Закрыть"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-[15px] sm:text-[17px] font-display font-extrabold text-indigo-600 dark:text-indigo-400 mb-4 pr-10 mt-1 leading-snug">🔔 Уведомления у гипермаркетов и РЦ <span id="geoCountLabel" class="inline-block align-middle text-[10px] font-bold text-indigo-500 dark:text-indigo-300 bg-indigo-500/10 dark:bg-indigo-400/10 px-2 py-0.5 rounded-full tracking-normal whitespace-nowrap"></span></h3>
     <div id="geoStatusCard" class="geo-status-off rounded-2xl border p-4 mb-4 transition-colors">
@@ -502,6 +727,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Выбор магазина -->
 <div id="storePickerModal" class="fixed inset-0 z-[110] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-end justify-center sm:items-center p-0 sm:p-4">
   <div class="rounded-t-[32px] sm:rounded-[32px] w-full max-w-md relative animate-slide-up sm:animate-reveal glass-panel shadow-2xl flex flex-col h-[80vh] sm:h-auto sm:max-h-[90vh]">
+    <div class="sheet-handle"></div>
     <div class="p-4 border-b border-white/20 dark:border-white/5 flex justify-between items-center bg-white/40 dark:bg-black/40 rounded-t-[32px]">
       <h3 class="font-display font-extrabold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider text-sm">Добавить магазин</h3>
       <button onclick="closeStorePicker()" class="p-2 bg-white/50 dark:bg-white/10 text-gray-500 hover:text-gray-700 dark:text-gray-300 rounded-full tactile-btn"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
@@ -516,6 +742,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Выбор сервиса -->
 <div id="techPickerModal" class="fixed inset-0 z-[110] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-end justify-center sm:items-center p-0 sm:p-4">
   <div class="rounded-t-[32px] sm:rounded-[32px] w-full max-w-md relative animate-slide-up sm:animate-reveal glass-panel shadow-2xl flex flex-col h-[80vh] sm:h-auto sm:max-h-[90vh]">
+    <div class="sheet-handle"></div>
     <div class="p-4 border-b border-white/20 dark:border-white/5 flex justify-between items-center bg-white/40 dark:bg-black/40 rounded-t-[32px]">
       <h3 class="font-display font-extrabold text-orange-600 dark:text-orange-400 uppercase tracking-wider text-sm">Добавить сервис</h3>
       <button onclick="closeTechPicker()" class="p-2 bg-white/50 dark:bg-white/10 text-gray-500 hover:text-gray-700 dark:text-gray-300 rounded-full tactile-btn"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
@@ -530,6 +757,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Выбор времени -->
 <div id="timePickerModal" class="fixed inset-0 z-[120] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
   <div class="rounded-[24px] p-6 max-w-xs w-full relative animate-reveal glass-panel shadow-2xl flex flex-col text-center">
+    <div class="sheet-handle"></div>
     <h3 class="text-base font-display font-extrabold text-gray-800 dark:text-white mb-4">Укажите время</h3>
     <input type="time" id="modalTimeInput" value="12:00" class="w-full bg-white/50 dark:bg-black/30 border border-white/20 dark:border-white/5 rounded-xl px-4 py-3 text-lg font-bold text-center text-gray-800 dark:text-white outline-none focus:ring-2 focus:ring-blue-500/50 mb-6 shadow-inner">
     <div class="flex gap-2">
@@ -542,6 +770,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Кастомная точка -->
 <div id="customTaskModal" class="fixed inset-0 z-[110] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
   <div class="rounded-[28px] p-5 max-w-sm w-full relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto hide-scrollbar">
+    <div class="sheet-handle"></div>
     <button onclick="closeCustomTaskModal()" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2 rounded-full tactile-btn z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-base font-display font-extrabold text-teal-600 dark:text-teal-400 mb-4 uppercase pr-8 mt-1">Добавить точку</h3>
     <p class="text-xs text-gray-500 font-bold mb-2 uppercase tracking-wide">Выберите тип:</p>
@@ -570,6 +799,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Добавить сервис -->
 <div id="addTechModal" class="fixed inset-0 z-[120] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
   <div class="rounded-[28px] p-5 max-w-sm w-full relative animate-reveal glass-panel shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto hide-scrollbar">
+    <div class="sheet-handle"></div>
     <button onclick="closeAddTechModal()" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 p-2 rounded-full tactile-btn z-10"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-base font-display font-extrabold text-emerald-600 dark:text-emerald-400 mb-4 uppercase pr-8 mt-1">Добавить свою точку</h3>
     <p class="text-xs text-gray-500 font-bold mb-1 uppercase tracking-wide">Тип:</p>
@@ -602,6 +832,7 @@ html:has(#ny-splash) { overflow: hidden; }
 <!-- Импорт -->
 <div id="importConfirmModal" class="fixed inset-0 z-[110] bg-black/40 dark:bg-black/60 backdrop-blur-md hidden flex items-center justify-center p-4">
   <div class="rounded-[28px] p-6 max-w-sm w-full relative animate-reveal glass-panel shadow-2xl text-center">
+    <div class="sheet-handle"></div>
     <h3 class="text-lg font-display font-extrabold text-blue-600 dark:text-blue-400 mb-2">Загрузка данных</h3>
     <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 font-medium">Файл прочитан. Как поступить?</p>
     <div class="flex flex-col gap-3">
@@ -619,7 +850,7 @@ html:has(#ny-splash) { overflow: hidden; }
 
 <!-- Всплывающее уведомление о гипермаркете/РЦ рядом (с отметкой визита) -->
 <div id="geoAlert" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[290] w-[min(92vw,420px)]">
-  <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-4 py-3.5 rounded-2xl shadow-2xl shadow-indigo-500/40 border border-white/10 backdrop-blur-md">
+  <div class="geo-alert-card text-white px-4 py-3.5 rounded-2xl border border-white/10 backdrop-blur-md">
     <div class="flex items-start gap-3">
       <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center text-lg shrink-0">🚚</div>
       <div class="flex-1 min-w-0">
@@ -633,12 +864,12 @@ html:has(#ny-splash) { overflow: hidden; }
 </div>
 
 <!-- ===================== ШАПКА ===================== -->
-<header class="glass-header glass-panel border-t-0 border-l-0 border-r-0">
-<div class="max-w-[1600px] mx-auto px-3 sm:px-6 relative z-10 pb-4 pt-2 flex flex-col xl:flex-row xl:items-center gap-4 xl:gap-6">
+<header id="appHeader" class="glass-header glass-panel border-t-0 border-l-0 border-r-0">
+<div class="max-w-[1600px] mx-auto px-3 sm:px-6 relative z-10 pb-3.5 pt-1.5 flex flex-col xl:flex-row xl:items-center gap-3 xl:gap-6">
   
   <div class="flex flex-wrap items-center justify-between w-full gap-y-2 xl:w-auto xl:contents">
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div onclick="handleLogoTap()" class="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-full bg-lentaDark shadow-lg flex items-center justify-center shrink-0 border border-white/50 overflow-hidden relative cursor-pointer tactile-btn z-50 group" title="1 тап: плей/пауза. 2 тапа: сброс">
+        <div onclick="handleLogoTap()" class="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-2xl bg-lentaDark shadow-lg flex items-center justify-center shrink-0 border border-white/50 overflow-hidden relative cursor-pointer tactile-btn z-50 group logo-badge" title="1 тап: плей/пауза. 2 тапа: сброс">
           <img id="logoImage" src="icon.png" alt="" loading="lazy" class="w-full h-full object-cover transition-transform group-hover:scale-105" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'50\' fill=\'%23FDCB05\'/%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'20\' fill=\'%23004182\'/%3E%3C/svg%3E'">
         </div>
         <div class="min-w-0 flex-1">
@@ -647,16 +878,16 @@ html:has(#ny-splash) { overflow: hidden; }
         </div>
       </div>
       
-      <div class="flex items-center gap-1 sm:gap-2.5 shrink-0 xl:order-last ml-auto">
-        <button id="installPwaBtn" onclick="installPwa()" class="hidden bg-emerald-500 text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg flex items-center justify-center tactile-btn shrink-0 hover:bg-emerald-600" title="Установить"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button>
-        <a id="downloadApkBtn" href="https://github.com/GarionLexa/Lenta-test-2/releases/download/apk-latest/app-release.apk" onclick="onApkDownloadClick();" class="bg-lentaBlue text-white w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-lg flex flex-col items-center justify-center tactile-btn shrink-0 hover:bg-blue-900 transition-colors" title="Скачать обновлённый APK" aria-label="Скачать обновлённый APK"><svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span class="text-[7px] sm:text-[8px] font-black leading-none tracking-wide -mt-0.5">APK</span></a>
-        <button id="calendarBtn" onclick="openCalendarModal()" class="bg-white/50 dark:bg-white/5 text-purple-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 hover:bg-white/80 transition-colors" title="Календарь"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></button>
-        <button id="geoNotifyBtn" onclick="openGeoModal()" class="bg-white/50 dark:bg-white/5 text-indigo-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 hover:bg-white/80 transition-colors" title="Уведомления у гипермаркетов" aria-label="Уведомления у гипермаркетов"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></button>
-        <button id="themeToggleBtn" onclick="toggleTheme()" class="bg-white/50 dark:bg-white/5 text-gray-500 w-9 h-9 sm:w-10 sm:h-10 rounded-xl shadow-sm border border-white/20 dark:border-white/5 flex items-center justify-center tactile-btn shrink-0 hover:bg-white/80 transition-colors" title="Тема"><svg id="themeIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg></button>
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0 xl:order-last ml-auto">
+        <button id="installPwaBtn" onclick="installPwa()" class="hidden icon-btn install-btn" title="Установить" aria-label="Установить приложение"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg></button>
+        <a id="downloadApkBtn" href="https://github.com/GarionLexa/Lenta-test-2/releases/download/apk-latest/app-release.apk" onclick="onApkDownloadClick();" class="icon-btn apk-btn" title="Скачать обновлённый APK" aria-label="Скачать обновлённый APK"><svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span class="text-[7px] sm:text-[8px] font-black leading-none tracking-wide -mt-0.5">APK</span></a>
+        <button id="calendarBtn" onclick="openCalendarModal()" class="icon-btn" title="Календарь" aria-label="Календарь"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></button>
+        <button id="geoNotifyBtn" onclick="openGeoModal()" class="icon-btn" title="Уведомления у гипермаркетов" aria-label="Уведомления у гипермаркетов"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></button>
+        <button id="themeToggleBtn" onclick="toggleTheme()" class="icon-btn" title="Тема" aria-label="Переключить тему"><svg id="themeIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg></button>
       </div>
   </div>
 
-  <div id="controlPanel" class="flex-1 w-full xl:w-auto bg-white/60 dark:bg-black/30 backdrop-blur-xl rounded-[28px] shadow-sm border border-white/40 dark:border-white/5 py-2 px-4 flex items-center justify-between transition-all duration-700 min-h-[80px]">
+  <div id="controlPanel" class="control-panel flex-1 w-full xl:w-auto py-2 px-4 flex items-center justify-between transition-all duration-700 min-h-[80px]">
     <div id="visitContainer" class="flex flex-col items-center justify-center shrink-0 min-w-[70px] z-10" title="Счётчик визитов">
       <div id="visitCounterBadge" onclick="handleVisitReset()" class="bg-slate-800 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm cursor-pointer select-none tactile-btn" title="Двойной клик для сброса">0 ВИЗИТОВ</div>
     </div>
@@ -718,7 +949,7 @@ html:has(#ny-splash) { overflow: hidden; }
             <g id="mechBody" style="transform-origin: 170px 55px;"><circle cx="170" cy="22" r="5"/><path d="M 165 18 L 175 18 L 173 22 Z" fill="currentColor"/><path d="M 170 27 V 45"/><path d="M 170 45 L 163 55 M 170 45 L 177 55"/><g class="wrench-arm" style="transform-origin: 170px 29px;"><path d="M 170 29 L 155 36"/><path d="M 157 34 L 150 40" stroke-width="2"/><path d="M 148 37 C 152 35, 153 42, 150 40" stroke-width="2" fill="none"/></g><path d="M 170 29 L 178 35 L 172 40"/><path id="sweatDrop" d="M 176 16 Q 178 20 176 22 Q 174 20 176 16 Z" fill="#38bdf8" stroke="none" class="sweat-drop"/></g><circle cx="195" cy="45" r="10" stroke-width="3"/><circle cx="195" cy="45" r="3" fill="currentColor" stroke="none"/><path d="M 185 55 L 205 55" stroke-width="1.5"/></g>
         </svg>
       </div>
-      <div class="text-[9px] text-gray-500 font-bold uppercase tracking-widest mt-0 text-center w-full z-20 relative bg-white/50 dark:bg-black/20 px-3 py-0.5 rounded-full inline-block">Контакты</div>
+      <div class="text-[9px] text-slate-500 dark:text-slate-300 font-bold uppercase tracking-widest mt-0 text-center z-20 relative bg-white/70 dark:bg-white/10 border border-white/50 dark:border-white/10 px-3 py-0.5 rounded-full inline-block">Контакты</div>
     </div>
     <div id="speedContainer" class="flex flex-col items-center justify-center cursor-default shrink-0 min-w-[50px] z-10 tactile-btn" onclick="playTickSound(); openMechanicModal();" title="Скорость / Инструктаж">
       <div class="w-11 h-11 rounded-full border-[3px] border-red-500 bg-white flex items-center justify-center shadow-lg relative cursor-pointer group-hover:scale-105 transition-transform">
@@ -733,32 +964,37 @@ html:has(#ny-splash) { overflow: hidden; }
   <div class="flex items-center gap-2 w-full mb-4 mt-2">
     <div class="relative flex-1 min-w-0 group">
       <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-400"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></div>
-      <input type="text" id="searchInput" placeholder="Поиск по ТК, адресу, городу..." class="bg-white/60 dark:bg-black/40 focus:bg-white dark:focus:bg-black/60 border border-white/40 dark:border-white/5 focus:border-lentaBlue/50 text-gray-800 dark:text-white placeholder-gray-500 text-sm rounded-2xl block w-full pl-11 pr-10 py-3 outline-none shadow-sm transition-all focus:ring-4 focus:ring-blue-500/10">
+      <input type="text" id="searchInput" placeholder="Поиск по ТК, адресу, городу..." class="search-box text-sm block w-full pl-11 pr-10 py-3 outline-none text-gray-800 dark:text-white placeholder-gray-500">
       <button id="clearSearchBtn" onclick="clearSearch();" class="hidden absolute right-2 top-2 text-gray-400 bg-white dark:bg-zinc-800 p-1.5 rounded-full shadow-sm tactile-btn hover:text-gray-600 transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
-      <div id="autocompleteList" class="absolute z-[100] w-full bg-white dark:bg-zinc-800 rounded-2xl hidden max-h-[40vh] overflow-y-auto mt-2 text-left text-gray-800 dark:text-gray-200 shadow-2xl border border-gray-100 dark:border-white/10 hide-scrollbar backdrop-blur-xl"></div>
+      <div id="autocompleteList" class="absolute z-[100] w-full bg-white dark:bg-[#111a2c] rounded-2xl hidden max-h-[40vh] overflow-y-auto mt-2 text-left text-gray-800 dark:text-gray-200 shadow-2xl border border-gray-100 dark:border-white/10 hide-scrollbar backdrop-blur-xl"></div>
     </div>
     <!-- КНОПКА ДОМОЙ -->
-    <button id="homeBtn" onclick="filterByCity('all');" class="relative bg-white/60 dark:bg-white/5 text-indigo-500 w-11 h-11 rounded-2xl shadow-sm border border-white/40 dark:border-white/5 flex items-center justify-center shrink-0 tactile-btn hover:bg-white transition-colors" title="Все магазины">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+    <button id="homeBtn" onclick="filterByCity('all');" class="icon-btn tool-btn tool-home" title="Все магазины" aria-label="Все магазины">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
     </button>
-    <button id="nearestBtn" onclick="sortByNearest();" class="relative bg-white/60 dark:bg-white/5 text-emerald-500 w-11 h-11 rounded-2xl shadow-sm border border-white/40 dark:border-white/5 flex items-center justify-center shrink-0 tactile-btn hover:bg-white transition-colors overflow-visible" title="Ближайшие ко мне"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button>
-    <button id="voiceSearchBtn" onclick="startVoiceSearch();" class="bg-white/60 dark:bg-white/5 text-lentaBlue w-11 h-11 rounded-2xl shadow-sm border border-white/40 dark:border-white/5 flex items-center justify-center shrink-0 tactile-btn hover:bg-white transition-colors" title="Голос"><svg id="micIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg></button>
+    <button id="nearestBtn" onclick="sortByNearest();" class="icon-btn tool-btn tool-nearest" title="Ближайшие ко мне" aria-label="Ближайшие ко мне"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg></button>
+    <button id="voiceSearchBtn" onclick="startVoiceSearch();" class="icon-btn tool-btn tool-voice" title="Голос" aria-label="Голосовой поиск"><svg id="micIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg></button>
   </div>
-  <div class="relative overflow-hidden rounded-[28px] shadow-lg border border-white/20 dark:border-white/5 bg-white dark:bg-black">
-    <div class="scenic-bg group">
-      <div id="skyDay" class="sky-layer sky-day"></div>
-      <div id="skySunset" class="sky-layer sky-sunset"></div>
-      <div id="skyNight" class="sky-layer sky-night"></div>
-      <div id="skyStars" class="sky-stars"></div>
-      <div id="sunBody" class="celestial-body w-10 h-10 bg-gradient-to-tr from-yellow-400 to-yellow-200 shadow-[0_0_30px_rgba(250,204,21,1)]" style="left:-10%; bottom:-10%; opacity:0;"></div>
-      <div id="moonBody" class="celestial-body w-8 h-8 bg-blue-50 shadow-[0_0_20px_rgba(219,234,254,0.8)]" style="left:-10%; bottom:-10%; opacity:0;"></div>
-      <div id="layerMountains" class="parallax-layer parallax-mountains"></div>
-      <div id="layerTrees" class="parallax-layer parallax-trees"></div>
-      <div id="layerLeaves" class="weather-layer leaves-anim"></div>
-      <div id="layerSnow" class="weather-layer snow-anim"></div>
-      <div id="layerSigns" class="parallax-signs"></div>
-      <div id="layerRoad" class="parallax-road"></div>
-      <div id="policeCar" class="police-car"><div class="police-siren-red"></div><div class="police-siren-blue"></div></div>
+  <div class="scenic-frame">
+    <div class="scenic-bg group" id="scenicScene">
+      <div id="scenicTilt">
+        <div id="skyDay" class="sky-layer sky-day"></div>
+        <div id="skySunset" class="sky-layer sky-sunset"></div>
+        <div id="skyNight" class="sky-layer sky-night"></div>
+        <div id="skyStars" class="sky-stars"></div>
+        <div id="sunBody" class="celestial-body w-10 h-10 bg-gradient-to-tr from-yellow-400 to-yellow-200 shadow-[0_0_30px_rgba(250,204,21,1)]" style="left:-10%; bottom:-10%; opacity:0;"></div>
+        <div id="moonBody" class="celestial-body w-8 h-8 bg-blue-50 shadow-[0_0_20px_rgba(219,234,254,0.8)]" style="left:-10%; bottom:-10%; opacity:0;"></div>
+        <div class="scenic-clouds c1"></div>
+        <div class="scenic-clouds c2"></div>
+        <div id="layerMountains" class="parallax-layer parallax-mountains"></div>
+        <div id="layerTrees" class="parallax-layer parallax-trees"></div>
+        <div id="layerLeaves" class="weather-layer leaves-anim"></div>
+        <div id="layerSnow" class="weather-layer snow-anim"></div>
+        <div id="layerSigns" class="parallax-signs"></div>
+        <div id="layerRoad" class="parallax-road"></div>
+        <div id="policeCar" class="police-car"><div class="police-siren-red"></div><div class="police-siren-blue"></div></div>
+      </div>
+      <div class="scenic-vignette"></div>
       <div id="citySlider" class="city-slider relative z-30 cursor-pointer"></div>
     </div>
   </div>
@@ -767,6 +1003,37 @@ html:has(#ny-splash) { overflow: hidden; }
 
 <!-- ===================== ОСНОВНОЙ КОНТЕНТ ===================== -->
 <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 relative z-10 flex-1">
+  <!-- HERO-СВОДКА НА СЕГОДНЯ -->
+  <section id="heroCard" class="hero-card mb-5 animate-reveal" onclick="openCalendarModal()" role="button" tabindex="0" aria-label="Сводка на сегодня — открыть календарь смен" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarModal();}">
+    <div class="hero-top">
+      <div class="min-w-0">
+        <div class="hero-kicker" id="heroKicker">Сегодня</div>
+        <div class="hero-title" id="heroTitle">Загрузка…</div>
+        <div class="hero-sub" id="heroSub">Нажмите, чтобы открыть календарь смен</div>
+      </div>
+      <div class="hero-emblem" aria-hidden="true">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-label">Рейсы</span>
+        <span class="hero-stat-value" id="heroTrips">0</span>
+        <span class="hero-stat-hint" id="heroTripsHint">сегодня</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-label">Доход</span>
+        <span class="hero-stat-value" id="heroMoney">≈ 0 ₽</span>
+        <span class="hero-stat-hint" id="heroMoneyHint">оценка</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-label">Часы</span>
+        <span class="hero-stat-value" id="heroHours">0 ч</span>
+        <span class="hero-stat-hint" id="heroHoursHint">из 180 ч</span>
+      </div>
+    </div>
+    <div class="hero-progress" id="heroProgress" title="Часы за месяц"><div id="heroProgressBar" style="width:0%"></div></div>
+  </section>
   <!-- Баннер: включить уведомления у гипермаркетов -->
   <div id="geoCta" class="hidden mb-5">
     <div class="flex items-center gap-3 p-3.5 rounded-2xl glass-panel border border-indigo-500/20 shadow-sm">
@@ -805,7 +1072,7 @@ let selectedDate = null;
 const monthNames = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
 
 function saveShifts() {
-  try { localStorage.setItem('lenta_shifts_v1', JSON.stringify(myShifts)); return true; }
+  try { localStorage.setItem('lenta_shifts_v1', JSON.stringify(myShifts)); if (typeof renderHeroSummary === 'function') renderHeroSummary(); return true; }
   catch (e) { showToast("⚠️ Память заполнена! Сделайте бэкап."); return false; }
 }
 function getTodayStr() {
@@ -868,10 +1135,10 @@ function renderCalendar() {
     const isSelected = dateStr === selectedDate;
     const isToday = dateStr === todayStr;
     let classes = "flex flex-col items-center justify-center rounded-xl cursor-pointer transition-all tactile-btn relative border h-8 sm:h-10 text-[12px] sm:text-[13px] ";
-    if (isSelected) classes += "bg-purple-500 text-white border-purple-600 shadow-md font-bold scale-[1.05] z-10 ";
-    else if (hasShift) classes += "bg-purple-500/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/30 font-bold ";
-    else if (isToday) classes += "bg-gray-100 dark:bg-white/10 text-gray-800 dark:text-gray-100 border-gray-300 dark:border-white/10 font-bold ";
-    else classes += "bg-white/50 dark:bg-black/20 text-gray-600 dark:text-gray-400 border-transparent hover:bg-white/80 ";
+    if (isSelected) classes += "bg-gradient-to-br from-[#004182] to-[#002B5E] text-white border-transparent shadow-md font-bold scale-[1.05] z-10 ";
+    else if (hasShift) classes += "bg-blue-500/10 dark:bg-blue-400/15 text-lentaBlue dark:text-blue-300 border-blue-500/25 font-bold ";
+    else if (isToday) classes += "bg-white/80 dark:bg-white/10 text-lentaBlue dark:text-white border-blue-500/30 font-bold ring-1 ring-blue-500/15 ";
+    else classes += "bg-transparent text-gray-600 dark:text-gray-400 border-transparent hover:bg-white/70 dark:hover:bg-white/5 ";
     let shiftIndicator = '';
     if (hasShift) {
       const hasVisited = myShifts[dateStr].some(s => s.visited);
@@ -887,6 +1154,7 @@ function renderCalendar() {
   }
   renderAllTimeTotal();
   renderMonthHours();
+  if (typeof renderHeroSummary === 'function') renderHeroSummary();
 }
 window.selectDate = function(dateStr) { if (window._calSwipeActive) return; playTickSound(); selectedDate = dateStr; renderCalendar(); showDayShifts(dateStr); };
 (function initCalendarSwipe() {
@@ -1017,6 +1285,53 @@ function calcMonthHours(year, month) {
     left: Math.max(0, round2(norm - hours)), over: Math.max(0, round2(hours - norm)),
     pct: norm > 0 ? Math.min(100, Math.round(hours / norm * 100)) : 0
   };
+}
+function renderHeroSummary() {
+  const titleEl = document.getElementById('heroTitle');
+  if (!titleEl) return;
+  const now = new Date();
+  const todayStr = getTodayStr();
+  const shifts = Array.isArray(myShifts[todayStr]) ? myShifts[todayStr] : [];
+  let total = 0, priced = 0, tasks = 0;
+  shifts.forEach(s => { const est = calcShiftEstimate(s); if (est) { total += est.total; priced++; } else tasks++; });
+  let dateLabel = '';
+  try { dateLabel = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }); } catch (e) {}
+  if (dateLabel) dateLabel = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
+  const kicker = document.getElementById('heroKicker');
+  if (kicker) kicker.textContent = dateLabel ? ('Сегодня · ' + dateLabel) : 'Сегодня';
+  const n = shifts.length;
+  const n10 = n % 10, n100 = n % 100;
+  const noun = n10 === 1 && n100 !== 11 ? 'рейс' : (n10 >= 2 && n10 <= 4 && !(n100 >= 12 && n100 <= 14) ? 'рейса' : 'рейсов');
+  titleEl.textContent = n > 0 ? (n + ' ' + noun + (priced ? ' · ≈ ' + formatMoney(total) : '')) : 'Рейсов на сегодня нет';
+  let sub = 'Нажмите, чтобы открыть календарь смен';
+  if (n > 0) {
+    const timed = shifts.filter(s => s && s.time && s.time !== '-').sort((a, b) => String(a.time).localeCompare(String(b.time)));
+    if (timed.length) {
+      const first = timed[0];
+      sub = 'Ближайший в ' + first.time + (first.tk && first.tk !== '-' ? ' · ТК/РЦ ' + first.tk : '') + (tasks ? ' · задач: ' + tasks : '');
+    } else if (tasks) sub = 'Задач и сервисов: ' + tasks;
+  }
+  const subEl = document.getElementById('heroSub'); if (subEl) subEl.textContent = sub;
+  const tripsEl = document.getElementById('heroTrips'); if (tripsEl) tripsEl.textContent = String(n);
+  const tripsHint = document.getElementById('heroTripsHint'); if (tripsHint) tripsHint.textContent = (n > 0 && tasks) ? ('задач: ' + tasks) : 'сегодня';
+  const moneyEl = document.getElementById('heroMoney'); if (moneyEl) moneyEl.textContent = '≈ ' + formatMoney(total);
+  const moneyHint = document.getElementById('heroMoneyHint'); if (moneyHint) moneyHint.textContent = (n > 0 && priced === 0) ? 'без оценки' : 'оценка';
+  const mh = calcMonthHours(now.getFullYear(), now.getMonth());
+  const hoursEl = document.getElementById('heroHours'); if (hoursEl) hoursEl.textContent = formatHours(mh.hours) + ' ч';
+  const hoursHint = document.getElementById('heroHoursHint');
+  if (hoursHint) {
+    if (mh.over > 0) hoursHint.textContent = '+' + formatHours(mh.over) + ' ч сверх нормы';
+    else if (mh.priced > 0 && mh.hours >= mh.norm) hoursHint.textContent = 'норма выполнена';
+    else hoursHint.textContent = 'из ' + formatHours(mh.norm) + ' ч';
+  }
+  const bar = document.getElementById('heroProgressBar');
+  if (bar) bar.style.width = mh.pct + '%';
+  const wrap = document.getElementById('heroProgress');
+  if (wrap) {
+    wrap.classList.toggle('over', mh.over > 0);
+    wrap.classList.toggle('done', mh.priced > 0 && mh.hours >= mh.norm && mh.over === 0);
+    wrap.title = 'Часы за месяц: ' + formatHours(mh.hours) + ' из ' + formatHours(mh.norm) + ' ч';
+  }
 }
 function renderMonthHours() {
   if (typeof currentCalYear === 'undefined' || typeof currentCalMonth === 'undefined') return;
@@ -1586,6 +1901,42 @@ function updateParallax(vX) {
   if (progress >= 0.4) { const p = (progress - 0.4) / 0.6; moon.style.transform = `translate3d(calc(${p * 100}vw + 20px), calc(-${Math.sin(p * Math.PI) * 50}px), 0)`; moon.style.opacity = 1; } else moon.style.opacity = 0;
 }
 
+// ===== ЖИВАЯ СЦЕНА: tilt от курсора + параллакс при скролле + тень шапки =====
+function initScenicMotion() {
+  const tilt = document.getElementById('scenicTilt');
+  const scene = document.getElementById('scenicScene');
+  const header = document.getElementById('appHeader');
+  const mq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const reduced = () => !!(mq && mq.matches);
+  let px = 0, py = 0, sy = 0, raf = 0;
+  function apply() {
+    raf = 0;
+    if (!tilt) return;
+    if (reduced()) { tilt.style.transform = ''; return; }
+    tilt.style.transform = `translate3d(${(-px * 5).toFixed(2)}px, ${(sy * 8 - py * 4).toFixed(2)}px, 0) rotateX(${(-py * 2.4).toFixed(2)}deg) rotateY(${(px * 3).toFixed(2)}deg) scale(1.035)`;
+  }
+  function schedule() { if (!raf) raf = requestAnimationFrame(apply); }
+  function onScroll() {
+    const y = window.scrollY || 0;
+    if (header) header.classList.toggle('is-scrolled', y > 6);
+    sy = Math.min(1, y / 150);
+    schedule();
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  if (scene) {
+    scene.addEventListener('pointermove', (e) => {
+      if (reduced() || e.pointerType === 'touch') return;
+      const r = scene.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      px = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width) * 2 - 1));
+      py = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height) * 2 - 1));
+      schedule();
+    });
+    scene.addEventListener('pointerleave', () => { px = 0; py = 0; schedule(); });
+  }
+}
+
 // ========== МОДАЛКИ, НАВИГАЦИЯ ==========
 window.openContactsModal = function() { document.getElementById('contactsModal').classList.remove('hidden'); };
 window.closeContactsModal = function() { document.getElementById('contactsModal').classList.add('hidden'); };
@@ -1659,15 +2010,15 @@ window.addEventListener('scroll', () => {
 
 window.sortByNearest = function() {
   playTickSound(); const btn = document.getElementById('nearestBtn');
-  if (window.isSortedByDistance) { window.isSortedByDistance = false; btn.classList.remove('bg-emerald-100', 'dark:bg-emerald-900/50', 'text-emerald-700', 'radar-active'); btn.classList.add('bg-white', 'dark:bg-slate-800', 'text-emerald-500'); renderCards(); return; }
+  if (window.isSortedByDistance) { window.isSortedByDistance = false; btn.classList.remove('nearest-on', 'radar-active'); renderCards(); return; }
   if (!navigator.geolocation) { showToast("Геолокация не поддерживается 😔"); return; }
   btn.classList.add('radar-active');
   navigator.geolocation.getCurrentPosition(
     (position) => { 
         window.userLocation = { lat: position.coords.latitude, lon: position.coords.longitude }; 
         window.isSortedByDistance = true; 
-        btn.classList.remove('radar-active', 'bg-white/60', 'dark:bg-white/5', 'text-emerald-500'); 
-        btn.classList.add('bg-emerald-100', 'dark:bg-emerald-900/50', 'text-emerald-700'); 
+        btn.classList.remove('radar-active');
+        btn.classList.add('nearest-on');
         renderCards(); showToast("Сортировка по удалённости применена 📍"); 
     },
     (error) => { 
@@ -1676,7 +2027,7 @@ window.sortByNearest = function() {
         if (!window.isSortedByDistance) {
             window.userLocation = { lat: 56.8389, lon: 60.6057 };
             window.isSortedByDistance = true;
-            btn.classList.add('bg-emerald-100', 'dark:bg-emerald-900/50', 'text-emerald-700');
+            btn.classList.add('nearest-on');
             renderCards();
             showToast("Геолокация недоступна. Расстояния от Екатеринбурга.");
         }
@@ -1763,6 +2114,29 @@ let favorites = [];
 try { favorites = JSON.parse(localStorage.getItem('lenta_favs')) || []; } catch(e) { favorites = []; }
 
 let _firstRenderDone = false;
+const UI_ICONS = {
+  nav: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>`,
+  map: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>`,
+  share: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M12 16V4m0 0L8 8m4-4l4 4"/></svg>`,
+  clipboard: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1.5"/><path d="M9 13l2 2 4-4"/></svg>`,
+  book: `<svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>`,
+  phone: `<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>`,
+  close: `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6L6 18M6 6l12 12"/></svg>`,
+  trash: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`,
+  search: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`
+};
+function starSvg(active) {
+  return `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="${active ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`;
+}
+function getTechIconSvg(type, isRef) {
+  const wrap = (paths) => `<svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  if (type === 'СТОЯНКА') return wrap(`<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 16V8h4a2.5 2.5 0 010 5H9"/>`);
+  if (type === 'ШИНОМОНТАЖ') return wrap(`<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/>`);
+  if (type === 'АВТОМОЙКА') return wrap(`<path d="M12 3s6 6.5 6 11a6 6 0 01-12 0c0-4.5 6-11 6-11z"/>`);
+  if (type === 'КАФЕ') return wrap(`<path d="M4 9h13v5a5 5 0 01-5 5H9a5 5 0 01-5-5V9zM17 10h1.5a2.5 2.5 0 010 5H17M7 3v2M11 3v2"/>`);
+  if (isRef) return wrap(`<path d="M12 2v20M4 7l16 10M20 7L4 17M9 4l3 2 3-2M9 20l3-2 3 2"/>`);
+  return wrap(`<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/>`);
+}
 function renderCards() {
   const rawSearch = searchInput.value.toLowerCase().trim();
   const q = rawSearch.replace(/['"`]/g, '').replace('окэй','окей');
@@ -1774,16 +2148,10 @@ function renderCards() {
   cardsGrid.innerHTML = ''; let count = 0; const words = q.split(/\s+/).filter(w => w.length > 0); let html = '';
   
   if (isTechMode) {
-    html += `<div class="col-span-full flex flex-wrap gap-2 mb-2 overflow-x-auto hide-scrollbar pb-1">
-      <button onclick="selectedTechType='all';renderCards();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${selectedTechType==='all'?'bg-orange-500 text-white shadow-md':'bg-white/50 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-white/20'}">Все</button>
-      <button onclick="selectedTechType='КАФЕ';renderCards();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${selectedTechType==='КАФЕ'?'bg-orange-500 text-white shadow-md':'bg-white/50 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-white/20'}">Кафе</button>
-      <button onclick="selectedTechType='СТОЯНКА';renderCards();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${selectedTechType==='СТОЯНКА'?'bg-orange-500 text-white shadow-md':'bg-white/50 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-white/20'}">Стоянки</button>
-      <button onclick="selectedTechType='ШИНОМОНТАЖ';renderCards();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${selectedTechType==='ШИНОМОНТАЖ'?'bg-orange-500 text-white shadow-md':'bg-white/50 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-white/20'}">Шиномонтаж</button>
-      <button onclick="selectedTechType='АВТОМОЙКА';renderCards();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${selectedTechType==='АВТОМОЙКА'?'bg-orange-500 text-white shadow-md':'bg-white/50 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-white/20'}">Автомойка</button>
-      <button onclick="selectedTechType='СЕРВИС';renderCards();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${selectedTechType==='СЕРВИС'?'bg-orange-500 text-white shadow-md':'bg-white/50 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-white/20'}">Сервисы</button>
-      <button onclick="selectedTechType='favorites';renderCards();" class="px-3 py-1.5 rounded-lg text-xs font-bold ${selectedTechType==='favorites'?'bg-yellow-500 text-white shadow-md':'bg-white/50 dark:bg-white/5 text-gray-600 dark:text-gray-300 border border-white/20'}">⭐ Избранное</button>
-      <button onclick="openAddTechModal();" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white shadow-md tactile-btn ml-auto hover:bg-emerald-600 transition-colors">➕ Своя точка</button>
-    </div>`;
+    const techFilters = [['all','Все'],['КАФЕ','Кафе'],['СТОЯНКА','Стоянки'],['ШИНОМОНТАЖ','Шиномонтаж'],['АВТОМОЙКА','Автомойка'],['СЕРВИС','Сервисы'],['favorites','Избранное']];
+    html += `<div class="col-span-full flex flex-wrap gap-2 mb-2 overflow-x-auto hide-scrollbar pb-1">` +
+      techFilters.map(([val, label]) => `<button onclick="selectedTechType='${val}';renderCards();" class="filter-chip tactile-btn ${selectedTechType === val ? (val === 'favorites' ? 'fav active' : 'active') : ''}">${val === 'favorites' ? '★ ' : ''}${label}</button>`).join('') +
+      `<button onclick="openAddTechModal();" class="filter-chip add tactile-btn">+ Своя точка</button></div>`;
     let list = getTechStations();
     if (window.isSortedByDistance && window.userLocation) {
       list.forEach(st => { if (st.lat && st.lon) { st.distance = getDistanceFromLatLonInKm(window.userLocation.lat, window.userLocation.lon, st.lat, st.lon); } else { st.distance = 999999; } });
@@ -1799,10 +2167,10 @@ function renderCards() {
       
       const roadB = st.roadService ? `<span class="road-badge bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"><img src="road-icon.png" class="w-3 h-3 object-contain inline" onerror="this.outerHTML='🛣️'" loading="lazy"> Дорожная сеть</span>` : '';
       
-      const deleteBtn = st.isCustom ? `<button onclick="deleteCustomTech('${st.id}')" class="absolute top-4 right-12 text-red-400 hover:text-red-600 bg-white/80 dark:bg-black/50 p-1.5 rounded-full z-10 tactile-btn"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></button>` : '';
-      const dTag = (window.isSortedByDistance && st.distance !== undefined && st.distance !== 999999) ? `<span class="text-[10px] font-black text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${st.distance.toFixed(1)} км</span>` : '';
+      const deleteBtn = st.isCustom ? `<button onclick="deleteCustomTech('${st.id}')" class="card-close-btn" style="right:48px" aria-label="Удалить точку">${UI_ICONS.trash}</button>` : '';
+      const dTag = (window.isSortedByDistance && st.distance !== undefined && st.distance !== 999999) ? `<span class="text-[10px] font-black text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/20">${st.distance.toFixed(1)} км</span>` : '';
       
-      const phoneLink = st.phone ? `<a href="tel:${st.phone.replace(/[^0-9+]/g, '')}" class="inline-flex items-center text-[11px] font-bold text-blue-600 dark:text-blue-400 underline decoration-blue-600/30 underline-offset-2 hover:decoration-blue-600 whitespace-nowrap mt-1">📞 ${st.phone}</a>` : '';
+      const phoneLink = st.phone ? `<a href="tel:${st.phone.replace(/[^0-9+]/g, '')}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline mt-1">${UI_ICONS.phone}<span>${st.phone}</span></a>` : '';
       
       // ЛОГИКА ДЛЯ КНОПКИ "ПОЕХАТЬ"
       const navQ = st.address || '';
@@ -1833,40 +2201,43 @@ function renderCards() {
       if (st.type === 'СЕРВИС') colorClass = 'border-type-servis';
 
       let iconEmoji = '🔧'; let iconBg = 'bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400';
+      let techIsRef = false;
       if (st.type === 'СТОЯНКА') { iconEmoji = '🅿️'; iconBg = 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400'; }
       else if (st.type === 'ШИНОМОНТАЖ') { iconEmoji = '🛞'; iconBg = 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400'; }
       else if (st.type === 'АВТОМОЙКА') { iconEmoji = '🚿'; iconBg = 'bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400'; }
       else if (st.type === 'КАФЕ') { iconEmoji = '☕'; iconBg = 'bg-orange-100 dark:bg-orange-900/50 text-orange-600 dark:text-orange-400'; }
       else if (st.type === 'СЕРВИС') { 
-        const isRef = (st.name + ' ' + (st.desc || '')).toLowerCase().match(/реф|холод|термо|king|carrier/);
-        if (isRef) { iconEmoji = '❄️'; iconBg = 'bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400'; }
+        techIsRef = !!(st.name + ' ' + (st.desc || '')).toLowerCase().match(/реф|холод|термо|king|carrier/);
+        if (techIsRef) { iconEmoji = '❄️'; iconBg = 'bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400'; }
         else { iconEmoji = '⚙️'; iconBg = 'bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400'; }
       }
+      const techIconSvg = getTechIconSvg(st.type, techIsRef);
+      const favLabel = isFav ? 'В избр.' : (isBelyashnaya ? 'В избр.' : 'В избранное');
 
       html += `<div class="store-card volume-card animate-reveal ${colorClass} p-4">
-        <div class="absolute top-3 right-3 flex gap-1 z-10">${deleteBtn}<button onclick="toggleFav('${st.id}', event)" class="text-lg tactile-btn transition-transform ${isFav ? 'scale-110 drop-shadow-md' : 'grayscale opacity-40 hover:grayscale-0 hover:opacity-100'}">⭐</button></div>
+        <div class="absolute top-[14px] right-4 flex gap-1.5 z-10">${deleteBtn}<button onclick="toggleFav('${st.id}', event)" class="fav-btn tactile-btn ${isFav ? 'active' : ''}" aria-label="В избранное">${starSvg(isFav)}</button></div>
         <div class="flex flex-col h-full justify-between">
           <div>
-            <div class="flex flex-wrap items-center gap-1.5 mb-2 pr-8">
-              <div class="w-8 h-8 rounded-lg flex items-center justify-center text-lg shadow-sm shrink-0 ${iconBg}">${iconEmoji}</div>
-              <span class="px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wide text-white bg-slate-800 dark:bg-slate-700 shadow-sm">${st.type}</span>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2.5 pr-16">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center shadow-sm shrink-0 ${iconBg}">${techIconSvg}</div>
+              <span class="px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wide text-white bg-slate-800 dark:bg-slate-700 shadow-sm">${st.type}</span>
               ${roadB}
-              <span class="text-[9px] font-bold text-blue-600 dark:text-blue-400 bg-blue-500/10 px-2 py-0.5 rounded border border-blue-500/20 ml-auto">${st.city || ''}</span>
+              <span class="city-chip ml-auto">${st.city || ''}</span>
             </div>
             <div class="text-[14px] font-display font-extrabold text-gray-900 dark:text-white leading-snug mb-1 line-clamp-2">${st.name}</div>
             <div class="text-[11px] text-gray-500 font-medium leading-tight mb-1 line-clamp-2">${st.address}</div>
             ${phoneLink}
-            <div class="text-[11px] text-gray-600 dark:text-gray-400 bg-black/[0.02] dark:bg-white/[0.02] p-2.5 rounded-lg border border-black/5 dark:border-white/5 mb-3 mt-2 leading-relaxed line-clamp-3">${st.desc || ''}</div>
+            <div class="text-[11px] text-gray-600 dark:text-gray-400 bg-black/[0.025] dark:bg-white/[0.03] p-2.5 rounded-xl border border-black/5 dark:border-white/5 mb-3 mt-2 leading-relaxed line-clamp-3">${st.desc || ''}</div>
           </div>
           <div class="mt-auto">
-            <div class="flex justify-between items-center mb-2">
-              <span class="text-[9px] font-bold text-gray-400 uppercase">Режим: <span class="text-gray-700 dark:text-gray-300">${is24T}</span></span>
+            <div class="flex justify-between items-center mb-2 gap-2">
+              <span class="info-label">Режим: <span class="text-gray-700 dark:text-gray-300">${is24T}</span></span>
               ${dTag}
             </div>
             <div class="grid ${isBelyashnaya ? 'grid-cols-3' : 'grid-cols-2'} gap-1.5">
-              <button onclick="${navOnClick}" class="flex items-center justify-center gap-1 py-1.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white rounded-lg text-[10px] font-bold tactile-btn shadow-sm">🗺️ Поехать</button>
-              ${isBelyashnaya ? `<button onclick="openApproachMap('${approachUrl}')" class="flex items-center justify-center gap-1 py-1.5 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-lg text-[10px] font-bold tactile-btn shadow-md shadow-emerald-500/20">🛣️ Подъезд</button>` : ''}
-              <button onclick="toggleFav('${st.id}', event)" class="flex items-center justify-center gap-1 py-1.5 bg-gray-100 dark:bg-slate-700 text-gray-600 dark:text-gray-300 rounded-lg text-[10px] font-bold tactile-btn">${isFav ? '⭐ В избр.' : '☆ В избр.'}</button>
+              <button onclick="${navOnClick}" class="card-primary-btn flex items-center justify-center gap-1.5 py-2 rounded-xl text-[11px] font-bold tactile-btn">${UI_ICONS.nav}<span>Поехать</span></button>
+              ${isBelyashnaya ? `<button onclick="openApproachMap('${approachUrl}')" class="card-action-btn card-action-emerald py-2 rounded-xl text-[11px]">${UI_ICONS.map}<span>Подъезд</span></button>` : ''}
+              <button onclick="toggleFav('${st.id}', event)" class="card-action-btn py-2 rounded-xl text-[11px]">${starSvg(isFav)}<span>${favLabel}</span></button>
             </div>
           </div>
         </div>
@@ -1903,18 +2274,37 @@ function renderCards() {
       const rawRouteUrl = customRoutes[store.tk] || '';
       const safeRouteUrl = rawRouteUrl.replace(/'/g, "\\'");
       
-      const dTag = (window.isSortedByDistance && store.distance !== undefined && store.distance !== 999999) ? `<span class="text-[10px] font-black text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">${store.distance.toFixed(1)} км</span>` : '';
-      const extraBtn = brand === "МОНЕТКА" ? `<button onclick="openMonetkaModal();" class="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-2 bg-orange-500/10 text-orange-600 border border-orange-500/20 rounded-xl text-xs font-bold tactile-btn hover:bg-orange-500/20 transition-colors">📖 Правила выгрузки</button>` : '';
+      const dTag = (window.isSortedByDistance && store.distance !== undefined && store.distance !== 999999) ? `<span class="text-[10px] font-black text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-lg border border-emerald-500/20">${store.distance.toFixed(1)} км</span>` : '';
+      const extraBtn = brand === "МОНЕТКА" ? `<button onclick="openMonetkaModal();" class="card-action-btn card-action-orange card-wide tactile-btn">${UI_ICONS.book}<span>Правила выгрузки</span></button>` : '';
       
       html += `<div class="store-card volume-card animate-reveal ${colorClass}">
-        <button onclick="closeCard(this)" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 bg-gray-100/50 dark:bg-white/5 p-1.5 rounded-full z-10 tactile-btn transition-colors"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
-        <div class="flex flex-col h-full justify-between p-4"><div><div class="flex flex-wrap items-center gap-2 mb-3 pr-8"><span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase ${badge} shadow-sm tracking-wide">${dispBrand}</span><span class="text-xs font-bold text-gray-500 dark:text-gray-300">${num}</span><div class="ml-auto flex items-center gap-1.5 shrink-0">${dTag}<span class="text-[11px] font-extrabold text-lentaBlue bg-blue-500/10 px-2.5 py-1 rounded-lg border border-blue-500/20">${store.city}</span></div></div><div class="text-[15px] font-display font-extrabold text-gray-800 dark:text-white leading-snug mb-5">${cleanAddr}</div></div>
-        <div class="space-y-4 pt-4 border-t border-gray-100 dark:border-white/5 mt-auto"><div class="flex justify-between items-center"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Время приёма</span>${rc1}</div><div class="flex justify-between items-center"><span class="text-[10px] font-bold text-gray-400 uppercase tracking-wide">Режим</span><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold border ${is24C}">${is24T}</span></div>${extraBtn}<button onclick="addToShifts('${store.tk}','${dispBrand}','${safeAddress}','${store.city}')" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 rounded-xl text-xs font-bold tactile-btn hover:bg-purple-500/20 transition-colors mb-2">📝 Учесть рейс</button><div class="grid grid-cols-3 gap-1.5 pt-1"><button onclick="openApproachMap('${safeRouteUrl}')" class="flex items-center justify-center gap-1 py-2 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md shadow-emerald-500/20 transition-all">🛣️ Подъезд</button><button onclick="openNavModal('${encQ}', '${safeCoords}')" class="flex items-center justify-center gap-1 py-2 bg-gradient-to-r from-lentaBlue to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white rounded-xl text-[10px] font-bold tactile-btn shadow-md shadow-blue-500/20 transition-all">🧭 Навигатор</button><button onclick="shareRoute('${store.tk}','${dispBrand}','${safeAddress}','${safeRouteUrl}',event)" class="flex items-center justify-center gap-1 py-2 bg-gray-50 dark:bg-white/5 text-gray-600 dark:text-gray-300 rounded-xl text-[10px] font-bold tactile-btn hover:bg-gray-100 transition-colors">📤 Отправить</button></div></div></div>
+        <button onclick="closeCard(this)" class="card-close-btn" aria-label="Скрыть карточку">${UI_ICONS.close}</button>
+        <div class="flex flex-col h-full justify-between p-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-3 pr-9">
+              <span class="px-2.5 py-1 rounded-lg text-[10px] font-black uppercase ${badge} shadow-sm tracking-wide">${dispBrand}</span>
+              <span class="text-xs font-bold text-gray-500 dark:text-gray-300">${num}</span>
+              <div class="ml-auto flex items-center gap-1.5 shrink-0">${dTag}<span class="city-chip">${store.city}</span></div>
+            </div>
+            <div class="text-[15px] font-display font-extrabold text-gray-800 dark:text-white leading-snug mb-4">${cleanAddr}</div>
+          </div>
+          <div class="space-y-3 pt-3.5 border-t border-gray-100 dark:border-white/5 mt-auto">
+            <div class="flex justify-between items-center gap-2"><span class="info-label">Время приёма</span>${rc1}</div>
+            <div class="flex justify-between items-center gap-2"><span class="info-label">Режим</span><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold border ${is24C}">${is24T}</span></div>
+            ${extraBtn}
+            <button onclick="addToShifts('${store.tk}','${dispBrand}','${safeAddress}','${store.city}')" class="w-full card-primary-btn flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold tactile-btn">${UI_ICONS.clipboard}<span>Учесть рейс</span></button>
+            <div class="grid grid-cols-3 gap-1.5 pt-0.5">
+              <button onclick="openApproachMap('${safeRouteUrl}')" class="card-action-btn card-action-emerald tactile-btn">${UI_ICONS.map}<span>Подъезд</span></button>
+              <button onclick="openNavModal('${encQ}', '${safeCoords}')" class="card-action-btn card-action-blue tactile-btn">${UI_ICONS.nav}<span>Навигатор</span></button>
+              <button onclick="shareRoute('${store.tk}','${dispBrand}','${safeAddress}','${safeRouteUrl}',event)" class="card-action-btn tactile-btn">${UI_ICONS.share}<span>Отправить</span></button>
+            </div>
+          </div>
+        </div>
       </div>`;
     });
   }
   
-  if (count === 0) cardsGrid.innerHTML = `<div class="col-span-full py-16 text-center text-gray-400 font-medium bg-white/50 dark:bg-white/5 rounded-[28px] border border-white/20 backdrop-blur-md">По запросу ничего не найдено</div>`;
+  if (count === 0) cardsGrid.innerHTML = `<div class="col-span-full empty-state py-16 px-5 text-center"><div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-slate-500/10 text-slate-400 flex items-center justify-center">${UI_ICONS.search}</div><div class="text-sm font-bold text-gray-600 dark:text-gray-300">По запросу ничего не найдено</div><div class="text-xs text-gray-400 dark:text-gray-500 mt-1">Попробуйте изменить запрос или сбросить фильтр</div></div>`;
   else cardsGrid.innerHTML = html;
   
   if (!_firstRenderDone) {
@@ -2120,7 +2510,8 @@ window.addEventListener('offline', () => { const b = document.getElementById('of
 if (!navigator.onLine) { const b = document.getElementById('offlineBanner'); if (b) b.classList.remove('hidden'); }
 
 (function init() {
-  buildCitySlider(); updateSpeedLimit(); renderCards();
+  buildCitySlider(); updateSpeedLimit(); renderCards(); initScenicMotion();
+  if (typeof renderHeroSummary === 'function') renderHeroSummary();
   setTimeout(() => citySlider.dispatchEvent(new Event('scroll')), 100);
   setTimeout(() => { if (!isPartyMusicPlaying()) playStory(); startStoryTimer(); }, 5000);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { ['navModal','contactsModal','monetkaModal','mechanicModal','calendarModal','geoModal','storePickerModal','techPickerModal','customTaskModal','importConfirmModal','timePickerModal','addTechModal'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }); } });
