@@ -27,26 +27,6 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Make TEST icon and app name
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
-          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
-            density="${pair%%:*}"
-            px="${pair##*:}"
-            fg=$((px * 3))
-            mkdir -p "android/app/src/main/res/mipmap-${density}"
-            convert "docs/icon.png" -resize "${px}x${px}!" -bordercolor "#FF0000" -border 6 \
-              "android/app/src/main/res/mipmap-${density}/ic_launcher.png"
-            convert "docs/icon.png" -resize "${px}x${px}!" -bordercolor "#FF0000" -border 6 \
-              "android/app/src/main/res/mipmap-${density}/ic_launcher_round.png"
-            convert -size "${fg}x${fg}" xc:none \( "docs/icon.png" -resize "$((fg * 70 / 100))x$((fg * 70 / 100))" -bordercolor "#FF0000" -border 8 \) -gravity center -composite \
-              "android/app/src/main/res/mipmap-${density}/ic_launcher_foreground.png"
-          done
-          sed -i 's/<color name="ic_launcher_background">.*<\/color>/<color name="ic_launcher_background">#FF0000<\/color>/' android/app/src/main/res/values/ic_launcher_background.xml || true
-          sed -i 's/<string name="app_name">.*<\/string>/<string name="app_name">Lenta TEST<\/string>/' android/app/src/main/res/values/strings.xml
-          sed -i 's/<string name="title_activity_main">.*<\/string>/<string name="title_activity_main">Lenta TEST<\/string>/' android/app/src/main/res/values/strings.xml
-          sed -i 's/applicationId "com.garionlexa.lenta"/applicationId "com.garionlexa.lenta.test2"/' android/app/build.gradle
-
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -125,11 +105,11 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
-          name: "📲 Lenta TEST — последняя сборка APK"
+          name: "📲 Lenta Logistics — последняя сборка APK"
           body: |
             Автоматическая сборка из ветки `${{ github.ref_name }}` (запуск #${{ github.run_number }}).
 
-            **Скачать APK:** https://github.com/GarionLexa/Lenta-test-2/releases/download/apk-latest/app-release.apk
+            **Скачать APK:** https://github.com/GarionLexa/Lenta/releases/download/apk-latest/app-release.apk
 
             APK подписан тем же ключом, что и предыдущие сборки, поэтому устанавливается поверх. Если Android пишет «Приложение не установлено» — удалите старую версию и установите заново.
           files: android/app/build/outputs/apk/release/app-release.apk

@@ -1,6 +1,6 @@
 {
-  "name": "ЛЕНТА: Мониторинг доставок",
-  "short_name": "Лента Логистика",
+  "name": "Lenta Logistics",
+  "short_name": "Lenta Logistics",
   "description": "База гипермаркетов и схем заездов для логистики",
   "start_url": "./index.html",
   "scope": "./",

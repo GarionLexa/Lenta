@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lenta-cache-v16';
+const CACHE_NAME = 'lenta-cache-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './stories.js',
   './newyear.js',
   './geofence.js',
+  './winter.js',
   './animations.css',
   './icon.png',
   './icon-192.png',

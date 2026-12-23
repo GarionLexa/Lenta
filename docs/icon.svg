@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="42%" r="75%">
+      <stop offset="0%" stop-color="#0A5FA8"/>
+      <stop offset="55%" stop-color="#004182"/>
+      <stop offset="100%" stop-color="#001E44"/>
+    </radialGradient>
+    <radialGradient id="glowGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE066" stop-opacity="0.55"/>
+      <stop offset="45%" stop-color="#FDCB05" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FDCB05" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="petalGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF08A"/>
+      <stop offset="45%" stop-color="#FDCB05"/>
+      <stop offset="100%" stop-color="#B27700"/>
+    </linearGradient>
+    <radialGradient id="centerGrad" cx="40%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#7A4520"/>
+      <stop offset="55%" stop-color="#3D1E08"/>
+      <stop offset="100%" stop-color="#1A0A00"/>
+    </radialGradient>
+    <radialGradient id="centerShine" cx="35%" cy="30%" r="45%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.30"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <path id="petal" d="M 0 -88 C -32 -140, -34 -210, 0 -246 C 34 -210, 32 -140, 0 -88 Z"/>
+  </defs>
+  <rect width="512" height="512" fill="url(#bgGrad)"/>
+  <g transform="translate(256,256) scale(1) translate(-256,-256)">
+    <circle cx="256" cy="256" r="235" fill="url(#glowGrad)"/>
+    <g transform="translate(256,256)">
+      <circle cx="0" cy="8" r="230" fill="#000" opacity="0.18"/>
+      <g fill="url(#petalGrad)">
+        <use href="#petal" transform="rotate(0.0)"/>
+        <use href="#petal" transform="rotate(22.5)"/>
+        <use href="#petal" transform="rotate(45.0)"/>
+        <use href="#petal" transform="rotate(67.5)"/>
+        <use href="#petal" transform="rotate(90.0)"/>
+        <use href="#petal" transform="rotate(112.5)"/>
+        <use href="#petal" transform="rotate(135.0)"/>
+        <use href="#petal" transform="rotate(157.5)"/>
+        <use href="#petal" transform="rotate(180.0)"/>
+        <use href="#petal" transform="rotate(202.5)"/>
+        <use href="#petal" transform="rotate(225.0)"/>
+        <use href="#petal" transform="rotate(247.5)"/>
+        <use href="#petal" transform="rotate(270.0)"/>
+        <use href="#petal" transform="rotate(292.5)"/>
+        <use href="#petal" transform="rotate(315.0)"/>
+        <use href="#petal" transform="rotate(337.5)"/>
+      </g>
+      <circle cx="0" cy="0" r="98" fill="url(#centerGrad)" stroke="#1A0A00" stroke-width="3"/>
+      <g fill="#0F0500" opacity="0.85">
+        <circle cx="0.0" cy="0.0" r="2.6"/>
+        <circle cx="-6.9" cy="6.3" r="2.6"/>
+        <circle cx="1.2" cy="-13.1" r="2.6"/>
+        <circle cx="9.8" cy="12.8" r="2.6"/>
+        <circle cx="-18.4" cy="-3.2" r="2.6"/>
+        <circle cx="17.6" cy="-11.2" r="2.6"/>
+        <circle cx="-5.9" cy="22.1" r="2.6"/>
+        <circle cx="-11.4" cy="-21.9" r="2.6"/>
+        <circle cx="24.8" cy="9.0" r="2.6"/>
+        <circle cx="-25.9" cy="10.7" r="2.6"/>
+        <circle cx="12.5" cy="-26.7" r="2.6"/>
+        <circle cx="9.3" cy="29.5" r="2.6"/>
+        <circle cx="-27.9" cy="-16.2" r="2.6"/>
+        <circle cx="32.8" cy="-7.2" r="2.6"/>
+        <circle cx="-20.1" cy="28.5" r="2.6"/>
+        <circle cx="-4.6" cy="-35.8" r="2.6"/>
+        <circle cx="28.5" cy="24.0" r="2.6"/>
+        <circle cx="-38.4" cy="1.6" r="2.6"/>
+        <circle cx="28.0" cy="-27.9" r="2.6"/>
+        <circle cx="-1.9" cy="40.6" r="2.6"/>
+        <circle cx="-26.7" cy="-32.0" r="2.6"/>
+        <circle cx="42.3" cy="5.7" r="2.6"/>
+        <circle cx="-35.9" cy="25.0" r="2.6"/>
+        <circle cx="9.8" cy="-43.6" r="2.6"/>
+        <circle cx="22.7" cy="39.6" r="2.6"/>
+        <circle cx="-44.4" cy="-14.2" r="2.6"/>
+        <circle cx="43.2" cy="-19.9" r="2.6"/>
+        <circle cx="-18.7" cy="44.7" r="2.6"/>
+        <circle cx="-16.7" cy="-46.4" r="2.6"/>
+        <circle cx="44.4" cy="23.4" r="2.6"/>
+        <circle cx="-49.4" cy="13.0" r="2.6"/>
+        <circle cx="28.1" cy="-43.7" r="2.6"/>
+        <circle cx="8.9" cy="52.0" r="2.6"/>
+        <circle cx="-42.3" cy="-32.8" r="2.6"/>
+        <circle cx="54.2" cy="-4.5" r="2.6"/>
+        <circle cx="-37.5" cy="40.5" r="2.6"/>
+        <circle cx="0.3" cy="-55.9" r="2.6"/>
+        <circle cx="38.1" cy="42.0" r="2.6"/>
+        <circle cx="-57.2" cy="-5.3" r="2.6"/>
+        <circle cx="46.4" cy="-35.2" r="2.6"/>
+        <circle cx="-10.6" cy="58.0" r="2.6"/>
+        <circle cx="-31.8" cy="-50.5" r="2.6"/>
+        <circle cx="58.3" cy="16.0" r="2.6"/>
+        <circle cx="-54.4" cy="27.9" r="2.6"/>
+        <circle cx="21.5" cy="-58.0" r="2.6"/>
+        <circle cx="23.6" cy="57.9" r="2.6"/>
+        <circle cx="-57.1" cy="-27.1" r="2.6"/>
+        <circle cx="61.1" cy="-18.8" r="2.6"/>
+        <circle cx="-32.7" cy="55.7" r="2.6"/>
+        <circle cx="-13.7" cy="-63.8" r="2.6"/>
+        <circle cx="53.7" cy="38.2" r="2.6"/>
+        <circle cx="-66.1" cy="8.2" r="2.6"/>
+        <circle cx="43.6" cy="-51.2" r="2.6"/>
+        <circle cx="2.5" cy="67.8" r="2.6"/>
+        <circle cx="-48.1" cy="-48.8" r="2.6"/>
+        <circle cx="69.0" cy="3.5" r="2.6"/>
+        <circle cx="-53.8" cy="44.4" r="2.6"/>
+        <circle cx="9.7" cy="-69.7" r="2.6"/>
+        <circle cx="40.3" cy="58.5" r="2.6"/>
+        <circle cx="-69.8" cy="-16.1" r="2.6"/>
+        <circle cx="62.8" cy="-35.6" r="2.6"/>
+        <circle cx="-22.5" cy="69.3" r="2.6"/>
+        <circle cx="-30.5" cy="-66.8" r="2.6"/>
+        <circle cx="68.1" cy="28.9" r="2.6"/>
+        <circle cx="-70.3" cy="24.9" r="2.6"/>
+        <circle cx="35.3" cy="-66.4" r="2.6"/>
+        <circle cx="18.9" cy="73.3" r="2.6"/>
+        <circle cx="-64.0" cy="-41.6" r="2.6"/>
+        <circle cx="75.8" cy="-12.7" r="2.6"/>
+        <circle cx="-47.7" cy="61.0" r="2.6"/>
+      </g>
+      <circle cx="0" cy="0" r="98" fill="url(#centerShine)"/>
+    </g>
+  </g>
+</svg>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
-<title>ЛЕНТА: Мониторинг доставок</title>
+<title>Lenta Logistics</title>
 <link rel="icon" href="icon.png" type="image/png">
 <link rel="apple-touch-icon" href="icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -882,7 +882,7 @@ html:has(#ny-splash) { overflow: hidden; }
       
       <div class="flex items-center gap-1 sm:gap-2 shrink-0 xl:order-last ml-auto">
         <button id="installPwaBtn" onclick="installPwa()" class="hidden icon-btn install-btn" title="Установить приложение (PWA)" aria-label="Установить приложение (PWA)"><svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M10 18.5h4M12 6.5v6m0 0l-2.2-2.2M12 12.5l2.2-2.2"/></svg><span class="text-[7px] sm:text-[8px] font-black leading-none tracking-wide -mt-0.5">PWA</span></button>
-        <a id="downloadApkBtn" href="https://github.com/GarionLexa/Lenta-test-2/releases/download/apk-latest/app-release.apk" onclick="onApkDownloadClick();" class="icon-btn apk-btn" title="Скачать обновлённый APK" aria-label="Скачать обновлённый APK"><svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span class="text-[7px] sm:text-[8px] font-black leading-none tracking-wide -mt-0.5">APK</span></a>
+        <a id="downloadApkBtn" href="https://github.com/GarionLexa/Lenta/releases/download/apk-latest/app-release.apk" onclick="onApkDownloadClick();" class="icon-btn apk-btn" title="Скачать обновлённый APK" aria-label="Скачать обновлённый APK"><svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span class="text-[7px] sm:text-[8px] font-black leading-none tracking-wide -mt-0.5">APK</span></a>
         <button id="calendarBtn" onclick="openCalendarModal()" class="icon-btn" title="Календарь" aria-label="Календарь"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg></button>
         <button id="geoNotifyBtn" onclick="openGeoModal()" class="icon-btn" title="Уведомления у гипермаркетов" aria-label="Уведомления у гипермаркетов"><svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></button>
         <button id="themeToggleBtn" onclick="toggleTheme()" class="icon-btn" title="Тема" aria-label="Переключить тему"><svg id="themeIcon" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg></button>
@@ -2536,7 +2536,7 @@ function updateSpeedLimit() { const m = new Date().getMonth(); const isWinter = 
 
 // ========== PWA ==========
 // Ссылка на последнюю подписанную сборку APK (публикуется workflow «Build Android APK» в релиз apk-latest)
-window.APK_DOWNLOAD_URL = 'https://github.com/GarionLexa/Lenta-test-2/releases/download/apk-latest/app-release.apk';
+window.APK_DOWNLOAD_URL = 'https://github.com/GarionLexa/Lenta/releases/download/apk-latest/app-release.apk';
 window.onApkDownloadClick = function() {
   try { playTickSound(); } catch (e) {}
   if (typeof showToast === 'function') showToast('⬇️ Скачиваем обновлённый APK…');
@@ -2598,6 +2598,7 @@ if (!navigator.onLine) { const b = document.getElementById('offlineBanner'); if 
 </script>
   <script src="newyear.js"></script>
   <script src="geofence.js"></script>
+  <script src="winter.js"></script>
 <script>
 (function () {
   const originalStartVoiceSearch = window.startVoiceSearch;

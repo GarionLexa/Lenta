@@ -1,10 +1,5 @@
 {
   "appId": "com.garionlexa.lenta",
-  "appName": "Lenta TEST",
-  "webDir": "docs",
-  "server": {
-    "url": "https://garionlexa.github.io/Lenta-test-2/",
-    "cleartext": false,
-    "androidScheme": "https"
-  }
+  "appName": "Lenta Logistics",
+  "webDir": "docs"
 }
