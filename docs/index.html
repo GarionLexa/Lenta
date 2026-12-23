@@ -615,12 +615,14 @@ html:has(#ny-splash) { overflow: hidden; }
     <div class="sheet-handle"></div>
     <button onclick="closeNavModal();" class="absolute top-4 right-4 text-gray-400 bg-gray-100/50 dark:bg-white/5 hover:bg-gray-200/50 dark:hover:bg-white/10 p-2.5 rounded-full tactile-btn transition-colors"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg></button>
     <h3 class="text-xl font-display font-extrabold text-lentaDark dark:text-white mb-1">Маршрут</h3>
-    <p class="text-sm text-gray-500 dark:text-gray-400 mb-6 font-medium">Выберите навигатор</p>
+    <p class="text-sm text-gray-500 dark:text-gray-400 mb-1 font-medium">Куда строим маршрут</p>
+    <p id="navModalTarget" class="text-[11px] text-gray-400 dark:text-gray-500 mb-5 font-semibold leading-snug break-words"></p>
     <div class="flex flex-wrap justify-center gap-5 my-2">
       <button onclick="executeNavigation('yandex');" class="w-20 h-20 rounded-2xl glass-panel shadow-sm flex flex-col items-center justify-center tactile-btn hover:bg-white/90 dark:hover:bg-white/10 group"><div class="w-10 h-10 rounded-full bg-yellow-400 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform shadow-inner"><span class="text-xl text-black font-black">Я</span></div><span class="text-[10px] uppercase font-bold text-gray-700 dark:text-gray-200">Яндекс</span></button>
       <button onclick="executeNavigation('2gis');" class="w-20 h-20 rounded-2xl glass-panel shadow-sm flex flex-col items-center justify-center tactile-btn hover:bg-white/90 dark:hover:bg-white/10 group"><div class="w-10 h-10 rounded-full bg-emerald-500 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform shadow-inner"><span class="text-white text-xs font-black">2Г</span></div><span class="text-[10px] uppercase font-bold text-gray-700 dark:text-gray-200">2ГИС</span></button>
       <button onclick="executeNavigation('google');" class="w-20 h-20 rounded-2xl glass-panel shadow-sm flex flex-col items-center justify-center tactile-btn hover:bg-white/90 dark:hover:bg-white/10 group"><div class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center mb-1 group-hover:scale-110 transition-transform shadow-inner"><span class="text-white text-xs font-black">G</span></div><span class="text-[10px] uppercase font-bold text-gray-700 dark:text-gray-200">Google</span></button>
     </div>
+    <button id="navYandexAppBtn" onclick="executeNavigation('yandexApp');" class="hidden mt-4 w-full py-2.5 px-4 rounded-2xl text-[11px] font-bold text-gray-700 dark:text-gray-200 bg-white/60 dark:bg-white/5 border border-black/5 dark:border-white/10 tactile-btn">Открыть сразу в Яндекс.Навигаторе</button>
   </div>
 </div>
 
@@ -1003,13 +1005,13 @@ html:has(#ny-splash) { overflow: hidden; }
 
 <!-- ===================== ОСНОВНОЙ КОНТЕНТ ===================== -->
 <main class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 relative z-10 flex-1">
-  <!-- HERO-СВОДКА НА СЕГОДНЯ -->
-  <section id="heroCard" class="hero-card mb-5 animate-reveal" onclick="openCalendarModal()" role="button" tabindex="0" aria-label="Сводка на сегодня — открыть календарь смен" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarModal();}">
+  <!-- HERO-СВОДКА ЗА МЕСЯЦ -->
+  <section id="heroCard" class="hero-card mb-5 animate-reveal" onclick="openCalendarModal()" role="button" tabindex="0" aria-label="Сводка за месяц — открыть календарь смен" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openCalendarModal();}">
     <div class="hero-top">
       <div class="min-w-0">
-        <div class="hero-kicker" id="heroKicker">Сегодня</div>
+        <div class="hero-kicker" id="heroKicker">За месяц</div>
         <div class="hero-title" id="heroTitle">Загрузка…</div>
-        <div class="hero-sub" id="heroSub">Нажмите, чтобы открыть календарь смен</div>
+        <div class="hero-sub" id="heroSub">Выплата 5-го · аванс 25-го</div>
       </div>
       <div class="hero-emblem" aria-hidden="true">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
@@ -1019,12 +1021,12 @@ html:has(#ny-splash) { overflow: hidden; }
       <div class="hero-stat">
         <span class="hero-stat-label">Рейсы</span>
         <span class="hero-stat-value" id="heroTrips">0</span>
-        <span class="hero-stat-hint" id="heroTripsHint">сегодня</span>
+        <span class="hero-stat-hint" id="heroTripsHint">за месяц</span>
       </div>
       <div class="hero-stat">
         <span class="hero-stat-label">Доход</span>
         <span class="hero-stat-value" id="heroMoney">≈ 0 ₽</span>
-        <span class="hero-stat-hint" id="heroMoneyHint">оценка</span>
+        <span class="hero-stat-hint" id="heroMoneyHint">за месяц</span>
       </div>
       <div class="hero-stat">
         <span class="hero-stat-label">Часы</span>
@@ -1295,14 +1297,15 @@ function calcAllTimeTotals() {
 function calcMonthHours(year, month) {
   const prefix = getMonthKey(year, month);
   let hours = 0, estSum = 0, actualSum = 0, drive = 0, idle = 0, priced = 0, actualCount = 0, days = 0;
+  let money = 0, tasks = 0;
   Object.keys(myShifts || {}).filter(d => d.startsWith(prefix)).forEach(dateStr => {
     const shifts = myShifts[dateStr];
     if (!Array.isArray(shifts)) return;
     let dayHas = false;
     shifts.forEach(s => {
       const est = calcShiftEstimate(s);
-      if (!est) return;
-      hours += est.hours; estSum += est.estHours; priced++; dayHas = true;
+      if (!est) { if (s) tasks++; return; }
+      hours += est.hours; estSum += est.estHours; money += est.total; priced++; dayHas = true;
       if (est.hasActual) { actualCount++; drive += est.actualDrive; idle += est.actualIdle; actualSum += est.actualHours; }
     });
     if (dayHas) days++;
@@ -1311,6 +1314,7 @@ function calcMonthHours(year, month) {
   return {
     hours: round2(hours), estSum: round2(estSum), actualSum: round2(actualSum),
     drive: round2(drive), idle: round2(idle), priced, actualCount, days, norm,
+    money: Math.round(money), tasks,
     left: Math.max(0, round2(norm - hours)), over: Math.max(0, round2(hours - norm)),
     pct: norm > 0 ? Math.min(100, Math.round(hours / norm * 100)) : 0
   };
@@ -1319,33 +1323,26 @@ function renderHeroSummary() {
   const titleEl = document.getElementById('heroTitle');
   if (!titleEl) return;
   const now = new Date();
-  const todayStr = getTodayStr();
-  const shifts = Array.isArray(myShifts[todayStr]) ? myShifts[todayStr] : [];
-  let total = 0, priced = 0, tasks = 0;
-  shifts.forEach(s => { const est = calcShiftEstimate(s); if (est) { total += est.total; priced++; } else tasks++; });
-  let dateLabel = '';
-  try { dateLabel = now.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'long' }); } catch (e) {}
-  if (dateLabel) dateLabel = dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1);
+  // Табло считается за текущий месяц (период), а не только за сегодня
+  const mh = calcMonthHours(now.getFullYear(), now.getMonth());
+  const n = mh.priced;
+  const tasks = mh.tasks;
+  const monthName = (typeof monthNames !== 'undefined' && monthNames[now.getMonth()]) ? monthNames[now.getMonth()] : '';
   const kicker = document.getElementById('heroKicker');
-  if (kicker) kicker.textContent = dateLabel ? ('Сегодня · ' + dateLabel) : 'Сегодня';
-  const n = shifts.length;
+  if (kicker) kicker.textContent = (monthName ? monthName + ' · ' : '') + 'за месяц';
   const n10 = n % 10, n100 = n % 100;
   const noun = n10 === 1 && n100 !== 11 ? 'рейс' : (n10 >= 2 && n10 <= 4 && !(n100 >= 12 && n100 <= 14) ? 'рейса' : 'рейсов');
-  titleEl.textContent = n > 0 ? (n + ' ' + noun + (priced ? ' · ≈ ' + formatMoney(total) : '')) : 'Рейсов на сегодня нет';
-  let sub = 'Нажмите, чтобы открыть календарь смен';
-  if (n > 0) {
-    const timed = shifts.filter(s => s && s.time && s.time !== '-').sort((a, b) => String(a.time).localeCompare(String(b.time)));
-    if (timed.length) {
-      const first = timed[0];
-      sub = 'Ближайший в ' + first.time + (first.tk && first.tk !== '-' ? ' · ТК/РЦ ' + first.tk : '') + (tasks ? ' · задач: ' + tasks : '');
-    } else if (tasks) sub = 'Задач и сервисов: ' + tasks;
-  }
-  const subEl = document.getElementById('heroSub'); if (subEl) subEl.textContent = sub;
+  titleEl.textContent = n > 0 ? (n + ' ' + noun + ' · ≈ ' + formatMoney(mh.money)) : 'Рейсов за месяц нет';
+  const subEl = document.getElementById('heroSub');
+  if (subEl) subEl.textContent = 'Выплата 5-го · аванс 25-го';
   const tripsEl = document.getElementById('heroTrips'); if (tripsEl) tripsEl.textContent = String(n);
-  const tripsHint = document.getElementById('heroTripsHint'); if (tripsHint) tripsHint.textContent = (n > 0 && tasks) ? ('задач: ' + tasks) : 'сегодня';
-  const moneyEl = document.getElementById('heroMoney'); if (moneyEl) moneyEl.textContent = '≈ ' + formatMoney(total);
-  const moneyHint = document.getElementById('heroMoneyHint'); if (moneyHint) moneyHint.textContent = (n > 0 && priced === 0) ? 'без оценки' : 'оценка';
-  const mh = calcMonthHours(now.getFullYear(), now.getMonth());
+  const tripsHint = document.getElementById('heroTripsHint'); if (tripsHint) tripsHint.textContent = tasks > 0 ? ('задач: ' + tasks) : 'за месяц';
+  const moneyEl = document.getElementById('heroMoney');
+  if (moneyEl) {
+    moneyEl.textContent = '≈ ' + formatMoney(mh.money);
+    moneyEl.title = 'Оценка дохода за месяц · выплата 5-го, аванс 25-го';
+  }
+  const moneyHint = document.getElementById('heroMoneyHint'); if (moneyHint) moneyHint.textContent = n > 0 ? 'оценка за месяц' : 'за месяц';
   const hoursEl = document.getElementById('heroHours'); if (hoursEl) hoursEl.textContent = formatHours(mh.hours) + ' ч';
   const hoursHint = document.getElementById('heroHoursHint');
   if (hoursHint) {
@@ -1996,35 +1993,82 @@ window.openApproachMap = function(url) {
 let currentNavQuery = '';
 let currentNavCoords = null;
 
-window.openNavModal = function(query, coordsStr) {
-  if (coordsStr && coordsStr.match(/^-?\d+\.\d+,\s*-?\d+\.\d+$/)) {
-    currentNavCoords = coordsStr.split(',').map(s => s.trim());
-  } else {
-    currentNavCoords = null;
+function parseNavCoords(coordsStr) {
+  if (!coordsStr) return null;
+  const m = String(coordsStr).trim().match(/^(-?\d{1,3}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+}
+function normalizeNavCoords(coords) {
+  if (!coords) return null;
+  if (typeof coords === 'object' && isFinite(coords.lat) && isFinite(coords.lon)) {
+    const lat = Number(coords.lat), lon = Number(coords.lon);
+    if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+    return null;
   }
-  currentNavQuery = query;
+  return parseNavCoords(coords);
+}
+// Ссылки навигации: при наличии координат ведём строго на точку, текст — только запасной вариант.
+function buildNavUrls(query, coords) {
+  const c = normalizeNavCoords(coords);
+  const q = String(query || '').trim();
+  if (c) {
+    const lat = String(c.lat), lon = String(c.lon);
+    return {
+      hasCoords: true,
+      yandex: `https://yandex.ru/maps/?rtext=~${lat}%2C${lon}&rtt=auto`,
+      '2gis': `https://2gis.ru/routeSearch/rsType/car/to/${lon}%2C${lat}`,
+      google: `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lon}&travelmode=driving`,
+      yandexApp: `yandexnavi://build_route_on_map?lat_to=${lat}&lon_to=${lon}`
+    };
+  }
+  const encQ = encodeURIComponent(q);
+  return {
+    hasCoords: false,
+    yandex: `https://yandex.ru/maps/?text=${encQ}`,
+    '2gis': `https://2gis.ru/search/${encQ}`,
+    google: `https://www.google.com/maps/dir/?api=1&destination=${encQ}&travelmode=driving`,
+    yandexApp: ''
+  };
+}
+function getCurrentNavTarget() {
+  let coords = currentNavCoords ? normalizeNavCoords(currentNavCoords.join(',')) : null;
+  if (!coords) coords = parseNavCoords(currentNavQuery);
+  let query = String(currentNavQuery || '').trim();
+  if (coords && parseNavCoords(query)) query = '';
+  return { coords, query };
+}
+
+window.openNavModal = function(query, coordsStr) {
+  const c = normalizeNavCoords(coordsStr) || parseNavCoords(query);
+  currentNavCoords = c ? [c.lat, c.lon] : null;
+  currentNavQuery = (c && parseNavCoords(query)) ? '' : String(query || '');
+  const targetEl = document.getElementById('navModalTarget');
+  if (targetEl) {
+    if (c) targetEl.textContent = 'Точные координаты: ' + c.lat + ', ' + c.lon;
+    else targetEl.textContent = currentNavQuery ? ('Адрес: ' + currentNavQuery) : '';
+  }
+  const appBtn = document.getElementById('navYandexAppBtn');
+  if (appBtn) appBtn.classList.toggle('hidden', !(c && /Android/i.test(navigator.userAgent || '')));
   document.getElementById('navModal').classList.remove('hidden');
 };
 
 window.closeNavModal = function() { document.getElementById('navModal').classList.add('hidden'); };
 
 window.executeNavigation = function(type) {
-  playTickSound(); let navUrl = '';
-  const encodedText = encodeURIComponent(currentNavQuery || '');
-
-  if (type === 'yandex') {
-    navUrl = `https://yandex.ru/maps/?text=${encodedText}`;
-    if (currentNavCoords) {
-       const [lat, lon] = currentNavCoords;
-       navUrl += `&pt=${lon},${lat}&z=17`;
-    }
-  } else if (type === '2gis') {
-    navUrl = `https://2gis.ru/search/${encodedText}`;
-  } else if (type === 'google') {
-    navUrl = `https://www.google.com/maps/search/?api=1&query=${encodedText}`;
-  }
-  
-  window.location.href = navUrl; closeNavModal();
+  playTickSound();
+  const target = getCurrentNavTarget();
+  const urls = buildNavUrls(target.query, target.coords);
+  let navUrl = '';
+  if (type === 'yandex') navUrl = urls.yandex;
+  else if (type === '2gis') navUrl = urls['2gis'];
+  else if (type === 'google') navUrl = urls.google;
+  else if (type === 'yandexApp') navUrl = urls.yandexApp || urls.yandex;
+  if (!navUrl) return;
+  window.location.href = navUrl;
+  closeNavModal();
 };
 
 window.shareRoute = function(tk, brandName, address, routeUrl, e) {
@@ -2214,23 +2258,12 @@ function renderCards() {
       
       const phoneLink = st.phone ? `<a href="tel:${st.phone.replace(/[^0-9+]/g, '')}" class="inline-flex items-center gap-1.5 text-[11px] font-bold text-blue-600 dark:text-blue-400 hover:underline mt-1">${UI_ICONS.phone}<span>${st.phone}</span></a>` : '';
       
-      // ЛОГИКА ДЛЯ КНОПКИ "ПОЕХАТЬ"
-      const navQ = st.address || '';
+      // ЛОГИКА ДЛЯ КНОПКИ "ПОЕХАТЬ": всегда передаём и адрес (запасной текстовый поиск), и точные координаты
+      const navQ = st.address || st.name || '';
       const coordsStr = (st.lat && st.lon) ? `${st.lat},${st.lon}` : '';
-      const encQ = navQ.replace(/'/g, "\\'");
-      const safeCoords = coordsStr.replace(/'/g, "\\'");
-      
-      // Если в адресе есть "км" или "километр" (трассовая точка) - надёжнее только координаты.
-      // Для остальных сервисов - гибрид (адрес + координаты), чтобы Яндекс искал по адресу.
-      const isHighwayRoute = /км|километр/i.test(navQ);
-      let navOnClick = '';
-      if (coordsStr && isHighwayRoute) {
-          navOnClick = `openNavModal('${safeCoords}')`;
-      } else if (coordsStr) {
-          navOnClick = `openNavModal('${encQ}', '${safeCoords}')`;
-      } else {
-          navOnClick = `openNavModal('${encQ}')`;
-      }
+      const encQ = navQ.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+      const safeCoords = coordsStr;
+      const navOnClick = `openNavModal('${encQ}', '${safeCoords}')`;
 
       // Добавляем кнопку "Подъезд" для Беляшной
       const isBelyashnaya = (st.name || '').toLowerCase().includes('беляшная') || (st.address || '').toLowerCase().includes('беляшная');
