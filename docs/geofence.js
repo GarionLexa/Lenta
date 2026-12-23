@@ -336,6 +336,15 @@
     return Promise.resolve(legacyNotification(title, opts, store));
   }
 
+  // Адрес магазина уже хранится в едином формате «регион, город, улица, дом»,
+  // поэтому город отдельно не приклеиваем (иначе он задваивается).
+  function storeFullAddress(store) {
+    if (!store) return '';
+    var addr = String(store.address || '').trim();
+    if (!addr) addr = String(store.city || '').trim();
+    return addr;
+  }
+
   function storeAlertText(store, dist) {
     var title;
     if (store.brand === "О'КЕЙ") title = "🚚 Рядом гипермаркет О'КЕЙ";
@@ -343,7 +352,7 @@
     else title = '🚚 Рядом гипермаркет ' + store.brand + (store.tk && store.tk !== '-' ? ' ТК ' + store.tk : '');
     return {
       title: title,
-      body: (store.city ? store.city + ', ' : '') + store.address + ' · ' + Math.round(dist) + ' м'
+      body: storeFullAddress(store) + ' · ' + Math.round(dist) + ' м'
     };
   }
 
@@ -366,9 +375,9 @@
   function showVisitPrompt(store, dist) {
     if (!store) return;
     var title = '🚚 Рядом ' + storeShortName(store) + '?';
-    var text = (store.city ? store.city + ', ' : '') + (store.address || '');
-    if (typeof dist === 'number' && isFinite(dist)) text += ' · ' + Math.round(dist) + ' м';
-    text += '. Отметить визит в календаре?';
+    var text = storeFullAddress(store);
+    if (typeof dist === 'number' && isFinite(dist)) text += (text ? ' · ' : '') + Math.round(dist) + ' м';
+    text += (text ? '. ' : '') + 'Отметить визит в календаре?';
     showGeoBanner(title, text, store, 0);
   }
 
