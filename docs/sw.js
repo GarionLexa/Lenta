@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lenta-cache-v17';
+const CACHE_NAME = 'lenta-cache-v18';
 const ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,8 @@ const ASSETS = [
   './animations.css',
   './icon.png',
   './icon-192.png',
+  './icon-ny.png',
+  './icon-ny-192.png',
   './manifest.json',
   './offline.html'
 ];

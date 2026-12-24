@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover">
 <title>Lenta Logistics</title>
-<link rel="icon" href="icon.png" type="image/png">
-<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon-ny.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-ny.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -566,7 +566,7 @@ html:has(#ny-splash) { overflow: hidden; }
   <div class="ny-splash-center">
     <div class="ny-splash-icon-wrap">
       <span class="ny-splash-halo"></span>
-      <div class="ny-splash-icon"><img src="icon.png" alt=""></div>
+      <div class="ny-splash-icon"><img src="icon-ny.png" alt=""></div>
     </div>
     <div class="ny-splash-title"><span class="ny-splash-lenta">ЛЕНТА</span><span class="ny-splash-pill">Логистика</span></div>
     <div class="ny-splash-sub">Мониторинг доставок</div>
@@ -872,7 +872,7 @@ html:has(#ny-splash) { overflow: hidden; }
   <div class="flex flex-wrap items-center justify-between w-full gap-y-2 xl:w-auto xl:contents">
       <div class="flex items-center gap-2 sm:gap-3 shrink-0">
         <div onclick="handleLogoTap()" class="w-10 h-10 sm:w-11 sm:h-11 md:w-12 md:h-12 rounded-2xl bg-lentaDark shadow-lg flex items-center justify-center shrink-0 border border-white/50 overflow-hidden relative cursor-pointer tactile-btn z-50 group logo-badge" title="1 тап: плей/пауза. 2 тапа: сброс">
-          <img id="logoImage" src="icon.png" alt="" loading="lazy" class="w-full h-full object-cover transition-transform group-hover:scale-105" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'50\' fill=\'%23FDCB05\'/%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'20\' fill=\'%23004182\'/%3E%3C/svg%3E'">
+          <img id="logoImage" src="icon-ny.png" alt="" loading="lazy" class="w-full h-full object-cover transition-transform group-hover:scale-105" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 100 100\'%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'50\' fill=\'%23FDCB05\'/%3E%3Ccircle cx=\'50\' cy=\'50\' r=\'20\' fill=\'%23004182\'/%3E%3C/svg%3E'">
         </div>
         <div class="min-w-0 flex-1">
           <h1 class="text-[15px] sm:text-lg md:text-xl font-display font-extrabold text-lentaDark dark:text-white tracking-tight flex items-center gap-2 w-full"><span>ЛЕНТА</span><span class="bg-lentaYellow text-lentaDark px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-black shadow-sm shrink-0 uppercase tracking-wide">Логистика</span></h1>
@@ -2546,6 +2546,31 @@ const isNativeShell = !!(window.AndroidGeofence || window.AndroidVoice || (windo
 window.isNativeShell = isNativeShell;
 const hideInstallPwaBtn = () => { const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); };
 if (isNativeShell) hideInstallPwaBtn();
+// В native-оболочке APK не используем Service Worker: старый SW из прошлой установки
+// может отдавать закешированные icon.png/скрипты и не давать обновлению примениться.
+if (isNativeShell && 'serviceWorker' in navigator) {
+  const hadNativeSW = !!navigator.serviceWorker.controller;
+  const clearNativeSW = async () => {
+    try {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+    } catch (e) {}
+    try {
+      if (window.caches && caches.keys) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+    } catch (e) {}
+  };
+  clearNativeSW().then(() => {
+    let reloaded = false;
+    try { reloaded = sessionStorage.getItem('lenta_native_sw_reload') === '1'; } catch (e) {}
+    if (hadNativeSW && !reloaded) {
+      try { sessionStorage.setItem('lenta_native_sw_reload', '1'); } catch (e) {}
+      window.location.reload();
+    }
+  });
+}
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; if (isNativeShell || window.matchMedia('(display-mode: standalone)').matches) return; const b = document.getElementById('installPwaBtn'); if (b) b.classList.remove('hidden'); });
 window.installPwa = function() { if (!deferredInstallPrompt) { showToast("Откройте меню Chrome → «Добавить на главный экран»"); return; } playTickSound(); deferredInstallPrompt.prompt(); deferredInstallPrompt.userChoice.then((c) => { if (c.outcome === 'accepted') showToast("✅ Приложение установлено!"); deferredInstallPrompt = null; const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); }); };
 window.addEventListener('appinstalled', () => { const b = document.getElementById('installPwaBtn'); if (b) b.classList.add('hidden'); showToast("🎉 Приложение на главном экране!"); });
@@ -2564,7 +2589,7 @@ window.applyUpdate = function() {
   // Страховка: если воркер не перехватил управление за 3 секунды — перезагружаемся принудительно
   setTimeout(() => { if (!updateActivated) window.location.reload(); }, 3000);
 };
-if ('serviceWorker' in navigator) {
+if ('serviceWorker' in navigator && !isNativeShell) {
   // Была ли страница под управлением SW до регистрации.
   // Нужно, чтобы не перезагружать вкладку при самой первой установке (clients.claim).
   const hadController = !!navigator.serviceWorker.controller;

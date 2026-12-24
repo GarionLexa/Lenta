@@ -316,8 +316,8 @@
     var opts = {
       body: text,
       tag: tag || 'geo',
-      icon: 'icon-192.png',
-      badge: 'icon-192.png',
+      icon: 'icon-ny-192.png',
+      badge: 'icon-ny-192.png',
       data: { url: './index.html', store: store || null }
     };
     if (store) opts.actions = [{ action: 'mark-visit', title: '✅ Отметить визит' }];
